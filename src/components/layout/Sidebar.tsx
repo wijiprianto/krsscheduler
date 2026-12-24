@@ -1,0 +1,851 @@
+'use client';
+
+import { Suspense, useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import {
+  CalendarDays,
+  Database,
+  GitCompareArrows,
+  GraduationCap,
+  Share2,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Settings,
+  Menu,
+  X,
+  Sparkles,
+  LogIn,
+  LogOut,
+  UserCheck,
+  CloudCheck,
+  Loader2,
+} from 'lucide-react';
+import type { User, Session, AuthChangeEvent } from '@supabase/supabase-js';
+import { useScheduleStore } from '@/lib/store/useScheduleStore';
+import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { AuthModal } from '@/components/auth/AuthModal';
+
+const MAIN_NAV = [
+  { href: '/', label: 'Dashboard & Generator', badge: 'Utama', icon: CalendarDays },
+  { href: '/courses', label: 'Bank Jadwal & Import', icon: Database },
+  { href: '/compare', label: 'Perbandingan Jadwal', icon: GitCompareArrows },
+  { href: '/curriculum', label: 'Kurikulum & Target IPK', icon: GraduationCap },
+];
+
+function SidebarContent() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const store = useScheduleStore();
+  const {
+    profile,
+    courses,
+    selectedCourseIds,
+    preferences,
+    pinnedScheduleIds,
+    targetGrades,
+    curriculumRecords,
+    generatedSchedules,
+    activeCombinationIndex,
+    updateProfile,
+  } = store;
+
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [openProfile, setOpenProfile] = useState(false);
+  const [openAuth, setOpenAuth] = useState(false);
+  const [authUser, setAuthUser] = useState<User | null>(null);
+  const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'synced'>('idle');
+  const [sharing, setSharing] = useState(false);
+  const [formState, setFormState] = useState(profile);
+
+  const hasHydratedCloud = useRef(false);
+  const skipNextUpload = useRef(false);
+
+  useEffect(() => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+
+    let mounted = true;
+
+    async function hydrateUserAndSchedule(user: User | null) {
+      if (!mounted) return;
+      setAuthUser(user);
+
+      if (!user) {
+        hasHydratedCloud.current = false;
+        setSyncStatus('idle');
+        return;
+      }
+
+      const googleName =
+        user.user_metadata?.full_name ||
+        user.user_metadata?.name ||
+        user.email?.split('@')[0] ||
+        'Mahasiswa';
+
+      setSyncStatus('syncing');
+      const { data, error } = await supabase
+        .from('user_schedules')
+        .select('state')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (!mounted) return;
+
+      if (!error && data?.state && Object.keys(data.state).length > 0) {
+        skipNextUpload.current = true;
+        useScheduleStore.setState((prev) => ({
+          ...prev,
+          ...data.state,
+          profile: {
+            ...prev.profile,
+            ...(data.state.profile || {}),
+            fullName:
+              data.state.profile?.fullName &&
+              data.state.profile.fullName !== 'Mahasiswa Informatika'
+                ? data.state.profile.fullName
+                : googleName,
+          },
+        }));
+      } else if (profile.fullName === 'Mahasiswa Informatika') {
+        updateProfile({ fullName: googleName });
+      }
+
+      hasHydratedCloud.current = true;
+      setSyncStatus('synced');
+    }
+
+    supabase.auth.getSession().then(({ data: { session } }: { data: { session: Session | null } }) => {
+      hydrateUserAndSchedule(session?.user ?? null);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event: AuthChangeEvent, session: Session | null) => {
+      hydrateUserAndSchedule(session?.user ?? null);
+    });
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!authUser || !hasHydratedCloud.current) return;
+    if (skipNextUpload.current) {
+      skipNextUpload.current = false;
+      return;
+    }
+
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+
+    setSyncStatus('syncing');
+    const timer = setTimeout(async () => {
+      const payload = {
+        profile,
+        courses,
+        selectedCourseIds,
+        preferences,
+        pinnedScheduleIds,
+        targetGrades,
+        curriculumRecords,
+      };
+
+      const { error } = await supabase.from('user_schedules').upsert(
+        {
+          user_id: authUser.id,
+          state: payload,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'user_id' }
+      );
+
+      if (!error) setSyncStatus('synced');
+    }, 900);
+
+    return () => clearTimeout(timer);
+  }, [
+    authUser,
+    profile,
+    courses,
+    selectedCourseIds,
+    preferences,
+    pinnedScheduleIds,
+    targetGrades,
+    curriculumRecords,
+  ]);
+
+  const handleLogout = async () => {
+    const supabase = getSupabaseBrowserClient();
+    if (supabase) await supabase.auth.signOut();
+    Object.keys(localStorage).forEach((k) => {
+      if (k.toLowerCase().includes('krs') || k.toLowerCase().includes('schedule')) {
+        localStorage.removeItem(k);
+      }
+    });
+    setAuthUser(null);
+    setSyncStatus('idle');
+    hasHydratedCloud.current = false;
+    window.location.reload();
+  };
+
+  const activeSchedule = generatedSchedules[activeCombinationIndex] || null;
+  const selectedCredits = courses
+    .filter((c) => selectedCourseIds.includes(c.id))
+    .reduce((sum, c) => sum + c.credits, 0);
+
+  const authMetaName =
+    authUser?.user_metadata?.full_name ||
+    authUser?.user_metadata?.name ||
+    authUser?.email?.split('@')[0];
+
+  const displayName =
+    (profile.fullName && profile.fullName !== 'Mahasiswa Informatika'
+      ? profile.fullName
+      : authMetaName) ||
+    profile.fullName ||
+    'Mahasiswa';
+
+  const avatarUrl = authUser?.user_metadata?.avatar_url as string | undefined;
+
+  const initials = displayName
+    .split(' ')
+    .map((n: string) => n[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+  const handleOpenModal = () => {
+    setFormState({ ...profile, fullName: displayName });
+    setOpenProfile(true);
+    setMobileOpen(false);
+  };
+
+  const handleSaveProfile = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateProfile({
+      ...formState,
+      currentSemester: Number(formState.currentSemester),
+      maxCredits: Number(formState.maxCredits),
+      totalRequiredCredits: Number(formState.totalRequiredCredits),
+      toeflScore: Number(formState.toeflScore),
+      takScore: Number(formState.takScore),
+    });
+    setOpenProfile(false);
+  };
+
+  const handleShareQuick = async () => {
+    setMobileOpen(false);
+    if (!activeSchedule) {
+      router.push('/');
+      return;
+    }
+
+    const supabase = getSupabaseBrowserClient();
+    if (supabase && authUser) {
+      setSharing(true);
+      const slug = `${displayName
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, '')
+        .slice(0, 18)}-${Math.random().toString(36).substring(2, 7)}`;
+
+      const { error } = await supabase.from('saved_schedules').insert({
+        user_id: authUser.id,
+        share_slug: slug,
+        title: displayName,
+        schedule_snapshot: {
+          ownerName: displayName,
+          studyProgram: profile.studyProgram,
+          cohortYear: profile.cohortYear,
+          classGroup: profile.classGroup,
+          university: profile.university,
+          academicPeriod: profile.academicPeriod,
+          schedule: activeSchedule,
+          courses,
+        },
+      });
+
+      setSharing(false);
+      if (!error) {
+        router.push(`/share/${slug}`);
+        return;
+      }
+    }
+
+    const payload = {
+      ownerName: displayName,
+      studyProgram: profile.studyProgram,
+      cohortYear: profile.cohortYear,
+      classGroup: profile.classGroup,
+      university: profile.university,
+      academicPeriod: profile.academicPeriod,
+      schedule: activeSchedule,
+      courses,
+    };
+    const encoded = btoa(encodeURIComponent(JSON.stringify(payload)));
+    router.push(`/share/local-${encoded}`);
+  };
+
+  const renderNavBody = (isMobile = false) => {
+    const isMini = collapsed && !isMobile;
+
+    return (
+      <div className="flex h-full flex-col justify-between p-4">
+        <div>
+          <div
+            className={`flex items-center ${
+              isMini ? 'justify-center' : 'justify-between'
+            } border-b border-white/70 pb-4`}
+          >
+            <Link
+              href="/"
+              onClick={() => setMobileOpen(false)}
+              className="flex min-w-0 items-center gap-2"
+            >
+              <div className="adv-glass-btn-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl">
+                <CalendarDays className="h-5 w-5" />
+              </div>
+              {!isMini && (
+                <div className="overflow-hidden">
+                  <h1 className="truncate text-sm font-bold tracking-tight text-slate-900">
+                    KRS Scheduler
+                  </h1>
+                  <p className="truncate text-[11px] font-medium text-slate-600">
+                    SKS &amp; IPK Simulator
+                  </p>
+                </div>
+              )}
+            </Link>
+
+            {!isMobile && !isMini && (
+              <button
+                type="button"
+                onClick={() => setCollapsed(true)}
+                title="Perkecil Sidebar"
+                className="adv-glass-btn rounded-xl p-2 text-slate-500"
+              >
+                <PanelLeftClose className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+
+          {!isMobile && isMini && (
+            <div className="mt-4 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setCollapsed(false)}
+                title="Perluas Sidebar"
+                className="adv-glass-btn rounded-xl p-2 text-slate-500"
+              >
+                <PanelLeftOpen className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+
+          {!isMini && (
+            <div className="adv-glass-tile mt-4 mb-5 rounded-2xl p-3.5">
+              <div className="flex items-center justify-between text-[11px]">
+                <span className="font-semibold text-slate-600">
+                  Semester {profile.currentSemester}
+                </span>
+                <span className="rounded-full border-white/90 bg-white/40 px-2 py-0.5 font-bold text-blue-600 tabular-nums shadow-2xs">
+                  {selectedCredits} / {profile.maxCredits} SKS
+                </span>
+              </div>
+              <div className="mt-2.5 h-2.5 overflow-hidden rounded-full border-white/80 bg-slate-200/50 p-0.5">
+                <div
+                  style={{
+                    width: `${Math.min(
+                      100,
+                      Math.round((selectedCredits / (profile.maxCredits || 20)) * 100)
+                    )}%`,
+                  }}
+                  className="h-full rounded-full bg-gradient-to-r from-blue-500 via-indigo-500 to-cyan-500 transition-all"
+                />
+              </div>
+              <p className="mt-2 truncate text-[10px] font-medium text-slate-500">
+                {profile.studyProgram} • {profile.classGroup}
+              </p>
+            </div>
+          )}
+
+          <div className="mt-3 space-y-1">
+            {!isMini && (
+              <p className="px-2 pb-1.5 text-[10px] font-bold tracking-wider text-slate-500 uppercase">
+                Menu Utama
+              </p>
+            )}
+            <nav className="space-y-2">
+              {MAIN_NAV.map((item) => {
+                const Icon = item.icon;
+                const isActive = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    title={isMini ? item.label : undefined}
+                    className={`group flex items-center ${
+                      isMini ? 'justify-center px-2' : 'justify-between px-3.5'
+                    } rounded-2xl py-2.5 text-xs transition-all ${
+                      isActive
+                        ? 'border-white bg-gradient-to-r from-white/95 via-blue-50/90 to-indigo-50/85 font-bold text-blue-700 shadow-[0_10px_24px_-6px_rgba(37,99,235,0.24),inset_0_1.5px_1px_rgba(255,255,255,1)]'
+                        : 'adv-glass-btn font-medium text-slate-500 hover:text-slate-900'
+                    }`}
+                  >
+                    <div className="flex min-w-0 items-center gap-2">
+                      <Icon
+                        className={`h-4 w-4 shrink-0 ${
+                          isActive
+                            ? 'text-blue-600'
+                            : 'text-slate-600 group-hover:text-blue-600'
+                        }`}
+                      />
+                      {!isMini && <span className="leading-snug">{item.label}</span>}
+                    </div>
+                    {!isMini && item.badge && isActive && (
+                      <span className="shrink-0 rounded-full border-blue-200/80 bg-blue-500/10 px-1.5 py-0.5 text-[9px] font-bold text-blue-700">
+                        {item.badge}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+
+          <div className="mt-6 space-y-1">
+            {!isMini && (
+              <p className="px-2 pb-1.5 text-[10px] font-bold tracking-wider text-slate-500 uppercase">
+                Aksi &amp; Kolaborasi
+              </p>
+            )}
+            <div className="space-y-2">
+              <button
+                type="button"
+                disabled={sharing}
+                onClick={handleShareQuick}
+                title={isMini ? 'Bagikan Jadwal' : undefined}
+                className={`adv-glass-btn flex w-full items-center ${
+                  isMini ? 'justify-center px-2' : 'gap-3 px-3.5'
+                } rounded-2xl py-2.5 text-xs disabled:opacity-60`}
+              >
+                {sharing ? (
+                  <Loader2 className="h-4 w-4 shrink-0 animate-spin text-blue-500" />
+                ) : (
+                  <Share2 className="h-4 w-4 shrink-0 text-blue-500" />
+                )}
+                {!isMini && (
+                  <span>{sharing ? 'Membuat Tautan...' : 'Bagikan Jadwal'}</span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleOpenModal}
+                title={isMini ? 'Pengaturan Akademik' : undefined}
+                className={`adv-glass-btn flex w-full items-center ${
+                  isMini ? 'justify-center px-2' : 'gap-3 px-3.5'
+                } rounded-2xl py-2.5 text-xs`}
+              >
+                <Settings className="h-4 w-4 shrink-0 text-indigo-500" />
+                {!isMini && <span>Atur Semester &amp; Profil</span>}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="pt-4">
+          {!authUser ? (
+            isMini ? (
+              <div className="flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    setOpenAuth(true);
+                  }}
+                  title="Masuk / Daftar Akun"
+                  className="adv-glass-btn-primary flex h-10 w-10 items-center justify-center rounded-2xl transition hover:scale-105"
+                >
+                  <LogIn className="h-4 w-4" />
+                </button>
+              </div>
+            ) : (
+              <div className="adv-glass-tile rounded-2xl p-3">
+                <div className="space-y-2.5">
+                  <div className="flex items-center gap-2">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-500/15 text-blue-700">
+                      <UserCheck className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-slate-900">
+                        Akun Mahasiswa
+                      </p>
+                      <p className="truncate text-[10px] text-slate-600">
+                        Sinkron cloud &amp; bagikan jadwal
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      setOpenAuth(true);
+                    }}
+                    className="adv-glass-btn-primary flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-bold"
+                  >
+                    <LogIn className="h-3.5 w-3.5" />
+                    <span>Masuk / Daftar</span>
+                  </button>
+                </div>
+              </div>
+            )
+          ) : (
+            <div
+              className={`adv-glass-tile flex w-full items-center ${
+                isMini ? 'justify-center p-2' : 'gap-2.5 p-3'
+              } rounded-2xl`}
+            >
+              <button
+                type="button"
+                onClick={handleOpenModal}
+                className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+              >
+                {avatarUrl ? (
+                  <img
+                    src={avatarUrl}
+                    alt={displayName}
+                    className="h-9 w-9 shrink-0 rounded-xl border border-white/80 object-cover"
+                  />
+                ) : (
+                  <div className="adv-glass-btn-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold">
+                    {initials || 'MH'}
+                  </div>
+                )}
+                {!isMini && (
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1">
+                      <p className="line-clamp-1 text-xs font-bold text-slate-900">
+                        {displayName}
+                      </p>
+                      {syncStatus === 'synced' && (
+                        <span title="Tersinkron ke Cloud" className="inline-flex shrink-0"><CloudCheck className="h-3.5 w-3.5 text-emerald-600" /></span>
+                      )}
+                    </div>
+                    <p className="truncate text-[10px] font-medium text-slate-600">
+                      {authUser.email || profile.university}
+                    </p>
+                  </div>
+                )}
+              </button>
+
+              {!isMini && (
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  title="Keluar Akun"
+                  className="rounded-xl p-1.5 text-slate-500 transition hover:bg-rose-500/15 hover:text-rose-600"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <>
+      <div className="sticky top-0 z-30 flex items-center justify-between border-b border-white/80 bg-white/40 px-4 py-3 backdrop-blur-2xl lg:hidden">
+        <Link href="/" className="flex items-center gap-2.5">
+          <div className="adv-glass-btn-primary flex h-9 w-9 items-center justify-center rounded-xl">
+            <CalendarDays className="h-4 w-4" />
+          </div>
+          <div>
+            <p className="text-xs font-bold text-slate-900">KRS Scheduler</p>
+            <p className="text-[10px] font-medium text-slate-500">
+              Sem {profile.currentSemester} • {selectedCredits}/{profile.maxCredits} SKS
+            </p>
+          </div>
+        </Link>
+
+        <button
+          type="button"
+          onClick={() => setMobileOpen(true)}
+          className="adv-glass-btn rounded-xl p-2 text-slate-600"
+        >
+          <Menu className="h-5 w-5" />
+        </button>
+      </div>
+
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div
+            className="fixed inset-0 bg-slate-900/25 backdrop-blur-sm"
+            onClick={() => setMobileOpen(false)}
+          />
+          <aside className="relative z-10 flex w-72 flex-col border-r border-white/85 bg-white/40 backdrop-blur-2xl shadow-2xl">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(false)}
+              className="adv-glass-btn absolute top-4 right-4 rounded-xl p-1.5 text-slate-500"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            {renderNavBody(true)}
+          </aside>
+        </div>
+      )}
+
+      <aside
+        className={`hidden shrink-0 transition-all duration-200 lg:block ${
+          collapsed ? 'w-[80px]' : 'w-[248px]'
+        }`}
+      >
+        <div className="adv-glass-card flex h-[calc(100vh-1.75rem)] w-full flex-col rounded-[26px]">
+          {renderNavBody(false)}
+        </div>
+      </aside>
+
+      <AuthModal
+        open={openAuth}
+        onClose={() => setOpenAuth(false)}
+      />
+
+      {openProfile && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/25 p-4 backdrop-blur-md">
+          <div className="adv-glass-card w-full max-w-lg rounded-[28px] p-6">
+            <div className="mb-4 flex items-center justify-between border-b border-white/75 pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="adv-glass-btn-primary flex h-9 w-9 items-center justify-center rounded-xl">
+                  <Sparkles className="h-4 w-4" />
+                </div>
+                <div>
+                  <h2 className="text-sm font-bold text-slate-900">
+                    Pengaturan Kondisi Akademik Mahasiswa
+                  </h2>
+                  <p className="text-[11px] font-medium text-slate-600">
+                    Sesuaikan semester aktif, kuota SKS, dan identitas kampus
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setOpenProfile(false)}
+                className="adv-glass-btn rounded-xl p-1.5 text-slate-500"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveProfile} className="space-y-3 text-xs">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="mb-1 block font-semibold text-slate-600">
+                    Nama Mahasiswa
+                  </label>
+                  <input
+                    type="text"
+                    value={formState.fullName}
+                    onChange={(e) =>
+                      setFormState({ ...formState, fullName: e.target.value })
+                    }
+                    className="adv-glass-input w-full rounded-xl px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-semibold text-slate-600">
+                    NIM
+                  </label>
+                  <input
+                    type="text"
+                    value={formState.nim}
+                    onChange={(e) =>
+                      setFormState({ ...formState, nim: e.target.value })
+                    }
+                    placeholder="103012600..."
+                    className="adv-glass-input w-full rounded-xl px-3 py-2"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="mb-1 block font-semibold text-slate-600">
+                    Program Studi
+                  </label>
+                  <input
+                    type="text"
+                    value={formState.studyProgram}
+                    onChange={(e) =>
+                      setFormState({
+                        ...formState,
+                        studyProgram: e.target.value,
+                      })
+                    }
+                    className="adv-glass-input w-full rounded-xl px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-semibold text-slate-600">
+                    Universitas
+                  </label>
+                  <input
+                    type="text"
+                    value={formState.university}
+                    onChange={(e) =>
+                      setFormState({ ...formState, university: e.target.value })
+                    }
+                    className="adv-glass-input w-full rounded-xl px-3 py-2"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2.5">
+                <div>
+                  <label className="mb-1 block font-semibold text-slate-600">
+                    Kelas Asal
+                  </label>
+                  <input
+                    type="text"
+                    value={formState.classGroup}
+                    onChange={(e) =>
+                      setFormState({ ...formState, classGroup: e.target.value })
+                    }
+                    className="adv-glass-input w-full rounded-xl px-2.5 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-semibold text-slate-600">
+                    Angkatan
+                  </label>
+                  <input
+                    type="text"
+                    value={formState.cohortYear}
+                    onChange={(e) =>
+                      setFormState({ ...formState, cohortYear: e.target.value })
+                    }
+                    className="adv-glass-input w-full rounded-xl px-2.5 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-semibold text-slate-600">
+                    Periode Akademik
+                  </label>
+                  <input
+                    type="text"
+                    value={formState.academicPeriod}
+                    onChange={(e) =>
+                      setFormState({
+                        ...formState,
+                        academicPeriod: e.target.value,
+                      })
+                    }
+                    className="adv-glass-input w-full rounded-xl px-2.5 py-2"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2.5">
+                <div>
+                  <label className="mb-1 block font-semibold text-slate-600">
+                    Semester Sekarang
+                  </label>
+                  <select
+                    value={formState.currentSemester}
+                    onChange={(e) =>
+                      setFormState({
+                        ...formState,
+                        currentSemester: Number(e.target.value),
+                      })
+                    }
+                    className="adv-glass-input w-full rounded-xl px-2.5 py-2 font-medium"
+                  >
+                    {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
+                      <option key={s} value={s}>
+                        Semester {s}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block font-semibold text-slate-600">
+                    Jatah Maks SKS
+                  </label>
+                  <input
+                    type="number"
+                    min={12}
+                    max={24}
+                    value={formState.maxCredits}
+                    onChange={(e) =>
+                      setFormState({
+                        ...formState,
+                        maxCredits: Number(e.target.value),
+                      })
+                    }
+                    className="adv-glass-input w-full rounded-xl px-2.5 py-2 font-medium"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-semibold text-slate-600">
+                    Total SKS Lulus
+                  </label>
+                  <input
+                    type="number"
+                    min={100}
+                    max={160}
+                    value={formState.totalRequiredCredits}
+                    onChange={(e) =>
+                      setFormState({
+                        ...formState,
+                        totalRequiredCredits: Number(e.target.value),
+                      })
+                    }
+                    className="adv-glass-input w-full rounded-xl px-2.5 py-2 font-medium"
+                  />
+                </div>
+              </div>
+
+              <div className="mt-4 flex justify-end gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setOpenProfile(false)}
+                  className="adv-glass-btn rounded-xl px-4 py-2 text-xs"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  className="adv-glass-btn-primary rounded-xl px-4 py-2 text-xs"
+                >
+                  Terapkan ke Semua Halaman
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+export function Sidebar() {
+  return (
+    <Suspense
+      fallback={
+        <aside className="hidden w-[248px] shrink-0 lg:block">
+          <div className="adv-glass-card h-[calc(100vh-2.5rem)] rounded-[28px]" />
+        </aside>
+      }
+    >
+      <SidebarContent />
+    </Suspense>
+  );
+}
