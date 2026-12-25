@@ -1,4 +1,5 @@
 'use client';
+import { GlassSelect } from '@/components/ui/GlassSelect';
 
 import { SlidersHorizontal } from 'lucide-react';
 import { useScheduleStore } from '@/lib/store/useScheduleStore';
@@ -76,7 +77,7 @@ export function PreferencePanel() {
           <label className="mb-1 block text-xs font-medium text-slate-600">
             Urutan Prioritas Kombinasi
           </label>
-          <select
+          <GlassSelect
             value={preferences.sortBy}
             onChange={(e) =>
               updatePreferences({
@@ -88,7 +89,7 @@ export function PreferencePanel() {
             <option value="efficiency">Skor Efisiensi Tertinggi</option>
             <option value="compact">Paling Padat & Kompak (Minim Gap)</option>
             <option value="free_days">Hari Libur Terbanyak</option>
-          </select>
+          </GlassSelect>
         </div>
       </div>
     </div>

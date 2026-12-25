@@ -1,4 +1,5 @@
 'use client';
+import { GlassSelect } from '@/components/ui/GlassSelect';
 
 import { useScheduleStore } from '@/lib/store/useScheduleStore';
 import { GradeLetter } from '@/types/schedule';
@@ -85,7 +86,7 @@ export function IpsSimulatorCard() {
                 <span className="truncate text-[11px] font-medium text-slate-600">
                   {course.name}
                 </span>
-                <select
+                <GlassSelect
                   value={currentGrade}
                   onChange={(e) =>
                     setTargetGrade(course.id, e.target.value as GradeLetter)
@@ -97,7 +98,7 @@ export function IpsSimulatorCard() {
                       {g}
                     </option>
                   ))}
-                </select>
+                </GlassSelect>
               </div>
             );
           })}

@@ -72,6 +72,15 @@ export interface CurriculumItem {
 
 export interface UserProfile {
   fullName: string;
+  avatarUrl?: string;
+  background?: {
+    type: 'default' | 'image' | 'gif' | 'video';
+    url: string;
+    overlayOpacity: number;
+    isLocalFile?: boolean;
+    fileName?: string;
+    cloudDataUrl?: string;
+  };
   nim: string;
   studyProgram: string;
   university: string;

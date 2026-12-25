@@ -1,4 +1,5 @@
 'use client';
+import { GlassSelect } from '@/components/ui/GlassSelect';
 
 import { useState, useEffect } from 'react';
 import { Upload, CheckCircle2, AlertCircle, Trash2 } from 'lucide-react';
@@ -6,14 +7,11 @@ import { useScheduleStore } from '@/lib/store/useScheduleStore';
 import { parseScheduleCsv, BulkImportResult } from '@/lib/parser/csvImport';
 import { DAY_NAMES, formatMinutes } from '@/lib/constants/palette';
 
-const CSV_TEMPLATE = `Kode_MK,Nama_MK,SKS,Kelas,Hari,Jam_Mulai,Jam_Selesai,Ruang,Dosen
-KODE001,Nama Mata Kuliah,3,A,Senin,08:00,10:30,Ruang 101,Nama Dosen
-CCK1MAB3,Basis Data,3,IF-14-01,Selasa,10:00,12:30,Lab DB 1,Prof. Adi Wijaya
-CCK2AAB3,Pemrograman Web,3,IF-14-01,Rabu,08:00,10:30,R. 401,Linda M.T.`;
+const CSV_TEMPLATE = '';
 
 export default function CoursesPage() {
   const { profile, courses, setCourses } = useScheduleStore();
-  const [rawCsv, setRawCsv] = useState(CSV_TEMPLATE);
+  const [rawCsv, setRawCsv] = useState('');
   const [targetSemester, setTargetSemester] = useState<number>(
     profile.currentSemester || 1
   );
@@ -181,7 +179,7 @@ export default function CoursesPage() {
             <span className="text-xs font-semibold text-slate-700">
               Ditujukan untuk:
             </span>
-            <select
+            <GlassSelect
               value={targetSemester}
               onChange={(e) => setTargetSemester(Number(e.target.value))}
               className="adv-glass-input rounded-xl px-3 py-1.5 text-xs font-bold text-slate-900"
@@ -191,7 +189,7 @@ export default function CoursesPage() {
                   Semester {sem}
                 </option>
               ))}
-            </select>
+            </GlassSelect>
           </div>
 
           <label className="mt-3 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-white/80 bg-white/30 p-3 text-xs font-medium text-slate-700 hover:border-blue-400 hover:bg-white/45">
@@ -209,7 +207,8 @@ export default function CoursesPage() {
             rows={6}
             value={rawCsv}
             onChange={(e) => setRawCsv(e.target.value)}
-            className="mt-3 w-full adv-glass-input rounded-2xl p-3 font-mono text-[11px] text-slate-800 focus:border-blue-500 focus:bg-white/40 focus:outline-none"
+            placeholder={"Contoh format CSV:\nKode_MK,Nama_MK,SKS,Kelas,Hari,Jam_Mulai,Jam_Selesai,Ruang,Dosen\nKODE001,Nama Mata Kuliah,3,A,Senin,08:00,10:30,Ruang 101,Nama Dosen"}
+            className="mt-3 w-full adv-glass-input rounded-2xl p-3 font-mono text-[11px] text-slate-800 placeholder:text-slate-400/90 focus:border-blue-500 focus:bg-white/40 focus:outline-none"
           />
 
           <div className="mt-3 flex gap-2">

@@ -1,4 +1,5 @@
 'use client';
+import { GlassSelect } from '@/components/ui/GlassSelect';
 
 import { useState } from 'react';
 import {
@@ -265,7 +266,7 @@ export function SemesterRoadmap() {
                             placeholder="SKS"
                             className="adv-glass-input rounded-lg px-2 py-1 text-[11px]"
                           />
-                          <select
+                          <GlassSelect
                             value={form.category}
                             onChange={(e) =>
                               setForm({
@@ -278,7 +279,7 @@ export function SemesterRoadmap() {
                             <option value="wajib">Wajib</option>
                             <option value="pilihan">Pilihan</option>
                             <option value="mbkm">MBKM</option>
-                          </select>
+                          </GlassSelect>
                           <input
                             type="text"
                             value={form.prerequisiteCode}
@@ -349,7 +350,7 @@ export function SemesterRoadmap() {
 
                         <div className="flex shrink-0 items-center gap-1">
                           {item.status !== 'planned' && (
-                            <select
+                            <GlassSelect
                               value={item.grade || 'A'}
                               onChange={(e) =>
                                 updateCurriculumItem(item.code, {
@@ -363,7 +364,7 @@ export function SemesterRoadmap() {
                                   {g}
                                 </option>
                               ))}
-                            </select>
+                            </GlassSelect>
                           )}
                           <button
                             type="button"
@@ -430,7 +431,7 @@ export function SemesterRoadmap() {
                         placeholder="SKS"
                         className="adv-glass-input rounded-lg px-2 py-1 text-[11px]"
                       />
-                      <select
+                      <GlassSelect
                         value={form.category}
                         onChange={(e) =>
                           setForm({
@@ -443,7 +444,7 @@ export function SemesterRoadmap() {
                         <option value="wajib">Wajib</option>
                         <option value="pilihan">Pilihan</option>
                         <option value="mbkm">MBKM</option>
-                      </select>
+                      </GlassSelect>
                       <input
                         type="text"
                         value={form.prerequisiteCode}

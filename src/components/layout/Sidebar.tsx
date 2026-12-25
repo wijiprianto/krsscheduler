@@ -1,4 +1,5 @@
 'use client';
+import { GlassSelect } from '@/components/ui/GlassSelect';
 
 import { Suspense, useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
@@ -20,11 +21,15 @@ import {
   UserCheck,
   CloudCheck,
   Loader2,
+  Image as ImageIcon,
+  Camera,
+  Trash2,
 } from 'lucide-react';
 import type { User, Session, AuthChangeEvent } from '@supabase/supabase-js';
 import { useScheduleStore } from '@/lib/store/useScheduleStore';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { AuthModal } from '@/components/auth/AuthModal';
+import { CustomBgModal } from '@/components/layout/CustomBgModal';
 
 const MAIN_NAV = [
   { href: '/', label: 'Dashboard & Generator', badge: 'Utama', icon: CalendarDays },
@@ -53,13 +58,20 @@ function SidebarContent() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openProfile, setOpenProfile] = useState(false);
+  const [openCustomBg, setOpenCustomBg] = useState(false);
   const [openAuth, setOpenAuth] = useState(false);
   const [authUser, setAuthUser] = useState<User | null>(null);
   const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'synced'>('idle');
   const [sharing, setSharing] = useState(false);
+  const [avatarError, setAvatarError] = useState(false);
+
+  useEffect(() => {
+    setAvatarError(false);
+  }, [profile.avatarUrl, authUser]);
   const [formState, setFormState] = useState(profile);
 
   const hasHydratedCloud = useRef(false);
+  const avatarFileInputRef = useRef<HTMLInputElement | null>(null);
   const skipNextUpload = useRef(false);
 
   useEffect(() => {
@@ -71,6 +83,7 @@ function SidebarContent() {
     async function hydrateUserAndSchedule(user: User | null) {
       if (!mounted) return;
       setAuthUser(user);
+      setAvatarError(false);
 
       if (!user) {
         hasHydratedCloud.current = false;
@@ -81,6 +94,7 @@ function SidebarContent() {
       const prevOwnerId = localStorage.getItem('krs-active-user-id');
       const isDifferentAccount = prevOwnerId !== null && prevOwnerId !== user.id;
       localStorage.setItem('krs-active-user-id', user.id);
+      window.dispatchEvent(new CustomEvent('krs-bg-updated'));
 
       const googleName =
         user.user_metadata?.full_name ||
@@ -159,6 +173,12 @@ function SidebarContent() {
           updateProfile({ fullName: googleName });
         }
       }
+
+      const loadedBg = useScheduleStore.getState().profile?.background;
+      if (loadedBg && loadedBg.type) {
+        localStorage.setItem(`krs-bg-meta-${user.id}`, JSON.stringify(loadedBg));
+      }
+      window.dispatchEvent(new CustomEvent('krs-bg-updated'));
 
       hasHydratedCloud.current = true;
       setSyncStatus('synced');
@@ -239,7 +259,7 @@ function SidebarContent() {
     setAuthUser(null);
     setSyncStatus('idle');
     hasHydratedCloud.current = false;
-    window.location.reload();
+    window.location.href = '/login';
   };
 
   const activeSchedule = generatedSchedules[activeCombinationIndex] || null;
@@ -255,7 +275,8 @@ function SidebarContent() {
   const displayName =
     (profile.fullName?.trim() || authMetaName || 'Mahasiswa');
 
-  const avatarUrl = authUser?.user_metadata?.avatar_url as string | undefined;
+  const googleAvatarUrl = authUser?.user_metadata?.avatar_url as string | undefined;
+  const avatarUrl = profile.avatarUrl?.trim() || googleAvatarUrl;
 
   const initials = displayName
     .split(' ')
@@ -265,9 +286,59 @@ function SidebarContent() {
     .toUpperCase();
 
   const handleOpenModal = () => {
-    setFormState({ ...profile, fullName: displayName });
+    setFormState({
+      ...profile,
+      fullName: displayName,
+      avatarUrl: profile.avatarUrl || '',
+    });
     setOpenProfile(true);
     setMobileOpen(false);
+  };
+
+  const handleAvatarFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.type === 'image/gif') {
+      if (file.size > 2 * 1024 * 1024) {
+        alert('Ukuran GIF profil maksimal 2 MB agar tetap ringan saat sinkronisasi.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          setFormState((prev) => ({ ...prev, avatarUrl: reader.result as string }));
+        }
+      };
+      reader.readAsDataURL(file);
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const size = 256;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        // Crop tengah persegi (center-square) agar tidak gepeng
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+        const dataUrl = canvas.toDataURL('image/webp', 0.86);
+        setFormState((prev) => ({ ...prev, avatarUrl: dataUrl }));
+      };
+      if (typeof reader.result === 'string') {
+        img.src = reader.result;
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleSaveProfile = (e: React.FormEvent) => {
@@ -279,6 +350,7 @@ function SidebarContent() {
       totalRequiredCredits: Number(formState.totalRequiredCredits),
       toeflScore: Number(formState.toeflScore),
       takScore: Number(formState.takScore),
+      avatarUrl: formState.avatarUrl?.trim() || '',
     });
     setOpenProfile(false);
   };
@@ -501,6 +573,21 @@ function SidebarContent() {
                 <Settings className="h-4 w-4 shrink-0 text-indigo-500" />
                 {!isMini && <span>Atur Semester &amp; Profil</span>}
               </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  setOpenCustomBg(true);
+                }}
+                title={isMini ? 'Custom Background' : undefined}
+                className={`adv-glass-btn flex w-full items-center ${
+                  isMini ? 'justify-center px-2' : 'gap-3 px-3.5'
+                } rounded-2xl py-2.5 text-xs`}
+              >
+                <ImageIcon className="h-4 w-4 shrink-0 text-emerald-600" />
+                {!isMini && <span>Custom Background</span>}
+              </button>
             </div>
           </div>
         </div>
@@ -562,10 +649,12 @@ function SidebarContent() {
                 onClick={handleOpenModal}
                 className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
               >
-                {avatarUrl ? (
+                {avatarUrl && !avatarError ? (
                   <img
                     src={avatarUrl}
                     alt={displayName}
+                    referrerPolicy="no-referrer"
+                    onError={() => setAvatarError(true)}
                     className="h-9 w-9 shrink-0 rounded-xl border border-white/80 object-cover"
                   />
                 ) : (
@@ -660,10 +749,8 @@ function SidebarContent() {
         </div>
       </aside>
 
-      <AuthModal
-        open={openAuth}
-        onClose={() => setOpenAuth(false)}
-      />
+      <AuthModal open={openAuth} onClose={() => setOpenAuth(false)} />
+      <CustomBgModal open={openCustomBg} onClose={() => setOpenCustomBg(false)} />
 
       {openProfile && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/25 p-4 backdrop-blur-md">
@@ -692,6 +779,63 @@ function SidebarContent() {
             </div>
 
             <form onSubmit={handleSaveProfile} className="space-y-3 text-xs">
+              {/* Custom Foto Profil */}
+              <div className="adv-glass-tile flex items-center gap-3.5 rounded-2xl p-3">
+                <div className="relative h-14 w-14 shrink-0">
+                  {(formState.avatarUrl?.trim() || googleAvatarUrl) ? (
+                    <img
+                      src={formState.avatarUrl?.trim() || googleAvatarUrl}
+                      alt="Preview Foto Profil"
+                      referrerPolicy="no-referrer"
+                      className="h-14 w-14 rounded-2xl border border-white/90 object-cover shadow-xs"
+                    />
+                  ) : (
+                    <div className="adv-glass-btn-primary flex h-14 w-14 items-center justify-center rounded-2xl text-sm font-bold">
+                      {initials || 'MH'}
+                    </div>
+                  )}
+                </div>
+
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <p className="text-xs font-bold text-slate-900">Foto Profil Akun</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      ref={avatarFileInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleAvatarFileSelect}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => avatarFileInputRef.current?.click()}
+                      className="adv-glass-btn inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-bold text-blue-700 hover:bg-white/80"
+                    >
+                      <Camera className="h-3.5 w-3.5" />
+                      <span>Unggah Foto</span>
+                    </button>
+
+                    {formState.avatarUrl?.trim() && (
+                      <button
+                        type="button"
+                        onClick={() => setFormState({ ...formState, avatarUrl: '' })}
+                        className="inline-flex items-center gap-1 rounded-xl border border-rose-200/80 bg-rose-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-500/20"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                        <span>Hapus</span>
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    type="url"
+                    value={formState.avatarUrl?.startsWith('data:') ? '' : (formState.avatarUrl || '')}
+                    onChange={(e) => setFormState({ ...formState, avatarUrl: e.target.value })}
+                    placeholder="Atau tempel URL foto profil (https://...)"
+                    className="adv-glass-input w-full rounded-lg px-2.5 py-1 text-[11px]"
+                  />
+                </div>
+              </div>
+
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="mb-1 block font-semibold text-slate-600">
@@ -804,7 +948,7 @@ function SidebarContent() {
                   <label className="mb-1 block font-semibold text-slate-600">
                     Semester Sekarang
                   </label>
-                  <select
+                  <GlassSelect
                     value={formState.currentSemester}
                     onChange={(e) =>
                       setFormState({
@@ -819,7 +963,7 @@ function SidebarContent() {
                         Semester {s}
                       </option>
                     ))}
-                  </select>
+                  </GlassSelect>
                 </div>
                 <div>
                   <label className="mb-1 block font-semibold text-slate-600">

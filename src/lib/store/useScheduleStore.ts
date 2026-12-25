@@ -58,6 +58,15 @@ const DEFAULT_PREFERENCES: PreferenceFilter = {
 
 const DEFAULT_PROFILE: UserProfile = {
   fullName: '',
+  avatarUrl: '',
+  background: {
+    type: 'default',
+    url: '/images/bg-default.jpg',
+    overlayOpacity: 0.15,
+    isLocalFile: false,
+    fileName: '',
+    cloudDataUrl: '',
+  },
   nim: '',
   studyProgram: '',
   university: '',

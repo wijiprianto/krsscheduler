@@ -1,4 +1,5 @@
 'use client';
+import { GlassSelect } from '@/components/ui/GlassSelect';
 
 import { Suspense, useState } from 'react';
 import Link from 'next/link';
@@ -308,7 +309,7 @@ function NavBarContent() {
                   <label className="mb-1 block font-semibold text-slate-600">
                     Semester Sekarang
                   </label>
-                  <select
+                  <GlassSelect
                     value={formState.currentSemester}
                     onChange={(e) =>
                       setFormState({
@@ -323,7 +324,7 @@ function NavBarContent() {
                         Semester {s}
                       </option>
                     ))}
-                  </select>
+                  </GlassSelect>
                 </div>
                 <div>
                   <label className="mb-1 block font-semibold text-slate-600">

@@ -1,4 +1,5 @@
 'use client';
+import { GlassSelect } from '@/components/ui/GlassSelect';
 
 import { useState } from 'react';
 import { Search, Lock, Unlock } from 'lucide-react';
@@ -100,7 +101,7 @@ export function CourseChecklist() {
                   ) : (
                     <Unlock className="h-3.5 w-3.5 text-slate-500" />
                   )}
-                  <select
+                  <GlassSelect
                     value={lockedSectionId}
                     onChange={(e) => handleLockSection(course.id, e.target.value)}
                     className="w-full adv-glass-input rounded-xl px-2 py-1 text-[11px] text-slate-600 focus:border-blue-500 focus:outline-none"
@@ -111,7 +112,7 @@ export function CourseChecklist() {
                         Kunci Kelas: {sec.sectionName}
                       </option>
                     ))}
-                  </select>
+                  </GlassSelect>
                 </div>
               )}
             </div>
