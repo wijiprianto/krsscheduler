@@ -152,7 +152,6 @@ function SidebarContent() {
         });
         useScheduleStore.getState().recomputeSchedules();
       } else {
-        // Akun baru atau belum punya data di cloud -> wajib mulai kosong (1 akun = 1 data terisolasi)
         skipNextUpload.current = true;
         if (isDifferentAccount || prevOwnerId === null) {
           useScheduleStore.setState(emptyBaseState);
