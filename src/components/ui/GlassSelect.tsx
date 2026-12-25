@@ -77,7 +77,7 @@ export function GlassSelect({
     const availableSpace = openUpward ? spaceAbove : spaceBelow;
     const finalMaxHeight = Math.max(80, Math.min(hardCap, availableSpace));
 
-    const menuWidth = rect.width;
+    const menuWidth = Math.max(rect.width, 64);
     const clampedLeft = Math.max(margin, Math.min(rect.left, viewportWidth - menuWidth - margin));
 
     setMenuStyle({
@@ -176,7 +176,7 @@ export function GlassSelect({
                     key={String(opt.value)}
                     type="button"
                     onClick={() => handleSelect(opt.value)}
-                    className={`block w-full truncate rounded-xl px-2.5 py-1.5 text-left text-xs transition-colors ${
+                    className={`block w-full whitespace-nowrap rounded-xl px-2 py-1.5 text-center text-xs transition-colors ${
                       isSelected
                         ? 'bg-blue-600/85 font-bold text-white shadow-2xs'
                         : 'font-semibold text-slate-800 hover:bg-white/65 hover:text-slate-950'

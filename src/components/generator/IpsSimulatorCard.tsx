@@ -71,11 +71,11 @@ export function IpsSimulatorCard() {
       </div>
 
       {selectedCourses.length === 0 ? (
-        <p className="mt-2 text-xs text-slate-600">
+        <p className="mt-2 flex h-[188px] items-center justify-center text-center text-xs text-slate-600">
           Pilih mata kuliah untuk mensimulasikan target nilai.
         </p>
       ) : (
-        <div className="mt-2 grid max-h-[180px] grid-cols-2 gap-1.5 overflow-y-auto pr-0.5">
+        <div className="mt-2 grid h-[188px] grid-cols-2 content-start gap-1.5 overflow-y-auto pr-0.5">
           {selectedCourses.map((course) => {
             const currentGrade = targetGrades[course.id] || 'A';
             return (

@@ -61,10 +61,12 @@ export default function DashboardPage() {
       university: profile.university,
       academicPeriod: profile.academicPeriod,
       schedule: activeSchedule,
-      courses,
+      courses: courses.filter((c) => activeSchedule.sections.some((s) => s.courseId === c.id)),
     };
-    const encoded = btoa(encodeURIComponent(JSON.stringify(payload)));
-    router.push(`/share/local-${encoded}`);
+    const jsonStr = JSON.stringify(payload);
+    localStorage.setItem('krs_last_shared_schedule', jsonStr);
+    const encoded = btoa(encodeURIComponent(jsonStr));
+    window.location.assign(`/share/local#${encoded}`);
   };
 
   return (
@@ -82,7 +84,7 @@ export default function DashboardPage() {
         <WeeklyCalendar calendarRef={calendarRef} />
       </section>
 
-      <aside className="flex min-h-0 min-w-0 flex-col gap-3 xl:col-span-3 xl:h-full">
+      <aside className="flex min-h-0 min-w-0 flex-col gap-3 xl:col-span-3 xl:h-full xl:overflow-y-auto xl:pr-0.5">
         <SksSummaryCard />
         <IpsSimulatorCard />
 
@@ -90,7 +92,52 @@ export default function DashboardPage() {
           <h2 className="text-xs font-bold text-slate-900">
             Aksi &amp; Ekspor Jadwal
           </h2>
-          <div className="space-y-1.5">
+          <div className="space-y-2">
+            <button
+              type="button"
+              onClick={handleExportPng}
+              disabled={!activeSchedule}
+              className="adv-glass-input flex w-full items-center justify-between rounded-2xl px-3 py-2 text-xs font-semibold text-slate-800 transition-all hover:bg-white/75 disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <span className="flex items-center gap-2">
+                <Download className="h-3.5 w-3.5 text-blue-600" />
+                Unduh Gambar Jadwal (PNG)
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleExportIcs}
+              disabled={!activeSchedule}
+              className="adv-glass-input flex w-full items-center justify-between rounded-2xl px-3 py-2 text-xs font-semibold text-slate-800 transition-all hover:bg-white/75 disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <span className="flex items-center gap-2">
+                <CalendarPlus className="h-3.5 w-3.5 text-emerald-600" />
+                Ekspor Kalender (.ICS)
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSyncGoogleCalendar}
+              disabled={!activeSchedule}
+              className="adv-glass-input flex w-full items-center justify-between rounded-2xl px-3 py-2 text-xs font-semibold text-slate-800 transition-all hover:bg-white/75 disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <span className="flex items-center gap-2">
+                <CalendarCheck2 className="h-3.5 w-3.5 text-indigo-600" />
+                Sinkron ke Google Calendar
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleShareSchedule}
+              disabled={!activeSchedule}
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-blue-600 px-3 py-2 text-xs font-bold text-white shadow-sm transition-all hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <Share2 className="h-3.5 w-3.5" />
+              Bagikan Tautan Jadwal
+            </button>
           </div>
         </div>
       </aside>

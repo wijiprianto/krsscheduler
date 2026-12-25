@@ -7,6 +7,7 @@ import {
   Check,
   CheckCircle2,
   Download,
+  ArrowLeft,
   ArrowUpRight,
 } from 'lucide-react';
 import {
@@ -64,13 +65,20 @@ function SharedScheduleContent() {
         return;
       }
 
-      if (slug.startsWith('local-')) {
+            if (slug === 'local' || slug.startsWith('local-')) {
         try {
-          const encoded = slug.replace('local-', '');
-          const decoded = JSON.parse(decodeURIComponent(atob(encoded)));
-          setSharedData(decoded);
+          const hashData = typeof window !== 'undefined' ? window.location.hash.replace(/^#/, '') : '';
+          const encoded = slug === 'local' ? hashData : slug.replace('local-', '');
+          if (encoded) {
+            const decoded = JSON.parse(decodeURIComponent(atob(encoded)));
+            setSharedData(decoded);
+          } else {
+            const cached = typeof window !== 'undefined' ? localStorage.getItem('krs_last_shared_schedule') : null;
+            setSharedData(cached ? JSON.parse(cached) : null);
+          }
         } catch {
-          setSharedData(null);
+          const cached = typeof window !== 'undefined' ? localStorage.getItem('krs_last_shared_schedule') : null;
+          setSharedData(cached ? JSON.parse(cached) : null);
         }
         setLoading(false);
         return;
@@ -200,6 +208,14 @@ function SharedScheduleContent() {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            onClick={() => router.push('/')}
+            className="inline-flex items-center gap-1.5 adv-glass-tile rounded-2xl px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-white/50"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Kembali
+          </button>
+          <button
+            type="button"
             onClick={handleDuplicateToWorkspace}
             className="inline-flex items-center gap-1.5 rounded-xl adv-glass-btn-primary px-4 py-2 text-xs font-semibold hover:bg-blue-700"
           >
@@ -232,7 +248,7 @@ function SharedScheduleContent() {
       </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="adv-glass-card rounded-[26px] p-5 lg:col-span-8">
+        <div className="adv-glass-card flex flex-col rounded-[26px] p-5 lg:col-span-8">
           <div className="mb-4">
             <h2 className="text-sm font-bold text-slate-900">
               Jadwal Kuliah {sharedData.ownerName} (Senin – Sabtu)
@@ -244,8 +260,8 @@ function SharedScheduleContent() {
             </p>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border-white/55">
-            <div className="min-w-[640px]">
+          <div className="flex flex-1 flex-col overflow-x-auto rounded-xl border-white/55">
+            <div className="flex min-w-[640px] flex-1 flex-col">
               <div className="grid grid-cols-[56px_repeat(6,1fr)] border-b border-white/55 bg-white/40">
                 <div className="p-2 text-center text-[11px] font-medium text-slate-400">
                   Jam
@@ -260,15 +276,15 @@ function SharedScheduleContent() {
                 ))}
               </div>
 
-              <div className="relative grid grid-cols-[56px_repeat(6,1fr)]">
-                <div className="divide-y divide-white/40">
+              <div className="relative grid flex-1 grid-cols-[56px_repeat(6,1fr)]">
+                <div className="flex flex-col justify-between divide-y divide-white/40">
                   {Array.from(
                     { length: END_HOUR - START_HOUR + 1 },
                     (_, i) => START_HOUR + i
                   ).map((hour) => (
                     <div
                       key={hour}
-                      className="h-12 pr-2 pt-1 text-right text-[11px] text-slate-400 tabular-nums"
+                      className="flex-1 pr-2 pt-1 text-right text-[11px] text-slate-500 tabular-nums"
                     >
                       {String(hour).padStart(2, '0')}:00
                     </div>
@@ -293,12 +309,12 @@ function SharedScheduleContent() {
                       key={day}
                       className="relative border-l border-white/80 bg-white/40"
                     >
-                      <div className="divide-y divide-white/40">
+                      <div className="flex flex-col justify-between divide-y divide-white/40">
                         {Array.from(
                           { length: END_HOUR - START_HOUR + 1 },
                           (_, i) => START_HOUR + i
                         ).map((hour) => (
-                          <div key={hour} className="h-12" />
+                          <div key={hour} className="flex-1" />
                         ))}
                       </div>
 
@@ -414,19 +430,19 @@ function SharedScheduleContent() {
             </h2>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <p className="text-[11px] text-slate-400">Hari Kuliah</p>
+                <p className="text-[11px] font-medium text-slate-600">Hari Kuliah</p>
                 <p className="mt-0.5 font-bold text-slate-900">
                   {activeDays.length} Hari
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-slate-400">Total SKS</p>
+                <p className="text-[11px] font-medium text-slate-600">Total SKS</p>
                 <p className="mt-0.5 font-bold text-slate-900 tabular-nums">
                   {sharedData.schedule.totalCredits} SKS
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-slate-400">Hari Libur</p>
+                <p className="text-[11px] font-medium text-slate-600">Hari Libur</p>
                 <p className="mt-0.5 font-bold text-slate-900">
                   {offDays.length > 0
                     ? offDays.map((d) => DAY_NAMES[d]).join(' & ')
@@ -434,7 +450,7 @@ function SharedScheduleContent() {
                 </p>
               </div>
               <div>
-                <p className="text-[11px] text-slate-400">Total Kelas</p>
+                <p className="text-[11px] font-medium text-slate-600">Total Kelas</p>
                 <p className="mt-0.5 font-bold text-slate-900 tabular-nums">
                   {sharedData.schedule.sections.length} Sesi
                 </p>

@@ -54,7 +54,7 @@ export function CourseChecklist() {
         />
       </div>
 
-      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
+      <div className="flex min-h-0 flex-1 flex-col space-y-2 overflow-y-auto pr-1">
         {filtered.map((course) => {
           const isSelected = selectedCourseIds.includes(course.id);
           const palette = COURSE_PALETTE[course.colorIndex % COURSE_PALETTE.length];
@@ -94,7 +94,7 @@ export function CourseChecklist() {
                 </span>
               </label>
 
-              {isSelected && course.sections.length > 0 && (
+              {isSelected && course.sections.length > 1 && (
                 <div className="mt-2 flex items-center gap-1.5 border-t border-white/75 pt-2">
                   {lockedSectionId ? (
                     <Lock className="h-3.5 w-3.5 text-amber-600" />
@@ -118,6 +118,13 @@ export function CourseChecklist() {
             </div>
           );
         })}
+        {filtered.length === 0 && (
+          <div className="flex flex-1 min-h-[260px] items-center justify-center px-6 py-10 text-center">
+            <p className="max-w-[26ch] text-sm font-medium leading-relaxed text-slate-600/90">
+              {courses.length === 0 ? 'Masukkan data kelas terlebih dahulu.' : 'Mata kuliah tidak ditemukan.'}
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );

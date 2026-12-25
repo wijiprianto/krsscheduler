@@ -78,11 +78,11 @@ export default function CurriculumPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="lg:col-span-8">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+        <div className="min-w-0 lg:col-span-8">
           <SemesterRoadmap />
         </div>
-        <div className="lg:col-span-4">
+        <div className="min-w-0 lg:col-span-4 lg:sticky lg:top-4 lg:self-start">
           <CumLaudeMeter />
         </div>
       </div>
