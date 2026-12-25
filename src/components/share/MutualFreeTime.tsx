@@ -16,7 +16,7 @@ export function MutualFreeTime({
   hasVisitorSchedule,
 }: MutualFreeTimeProps) {
   return (
-    <div className="adv-glass-card rounded-[26px] p-5">
+    <div className="adv-glass-card rounded-[26px] p-5 anim-section-in anim-stagger-1">
       <div className="flex items-center gap-2">
         <Users className="h-4 w-4 text-blue-600" />
         <h2 className="text-sm font-bold text-slate-900">

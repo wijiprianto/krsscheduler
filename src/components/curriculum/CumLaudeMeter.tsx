@@ -89,7 +89,7 @@ export function CumLaudeMeter() {
 
   return (
     <div className="space-y-5">
-      <div className="adv-glass-card rounded-[26px] p-5">
+      <div className="adv-glass-card rounded-[26px] p-5 anim-section-in anim-stagger-1">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Award className="h-4 w-4 text-blue-600" />
@@ -184,7 +184,7 @@ export function CumLaudeMeter() {
         </div>
       </div>
 
-      <div className="adv-glass-card rounded-[26px] p-5">
+      <div className="adv-glass-card rounded-[26px] p-5 anim-section-in anim-stagger-2">
         <h2 className="mb-3 text-sm font-bold text-slate-900">
           Simulator Target IPS Semester
         </h2>
@@ -257,7 +257,7 @@ export function CumLaudeMeter() {
         </div>
       </div>
 
-      <div className="adv-glass-card rounded-[26px] p-5">
+      <div className="adv-glass-card rounded-[26px] p-5 anim-section-in anim-stagger-3">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-sm font-bold text-slate-900">
             Distribusi SKS &amp; Syarat Kelulusan

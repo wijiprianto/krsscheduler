@@ -1,32 +1,24 @@
 'use client';
 import { GlassSelect } from '@/components/ui/GlassSelect';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Upload, CheckCircle2, AlertCircle, Trash2 } from 'lucide-react';
 import { useScheduleStore } from '@/lib/store/useScheduleStore';
 import { parseScheduleCsv, BulkImportResult } from '@/lib/parser/csvImport';
 import { DAY_NAMES, formatMinutes } from '@/lib/constants/palette';
 
-const CSV_TEMPLATE = '';
 
 export default function CoursesPage() {
   const { profile, courses, setCourses } = useScheduleStore();
   const [rawCsv, setRawCsv] = useState('');
-  const [targetSemester, setTargetSemester] = useState<number>(
-    profile.currentSemester || 1
-  );
+  const [selectedSemester, setSelectedSemester] = useState<number | null>(null);
   const [previewResult, setPreviewResult] = useState<BulkImportResult | null>(
     null
   );
   const [search, setSearch] = useState('');
 
-  useEffect(() => {
-    if (profile.currentSemester) {
-      setTargetSemester(profile.currentSemester);
-    }
-  }, [profile.currentSemester]);
-
-  const handlePreview = () => {
+  const targetSemester = selectedSemester ?? profile.currentSemester ?? 1;
+const handlePreview = () => {
     const res = parseScheduleCsv(rawCsv);
     setPreviewResult(res);
   };
@@ -63,25 +55,25 @@ export default function CoursesPage() {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <div className="adv-glass-card rounded-[26px] p-4">
+        <div className="adv-glass-card rounded-[26px] p-4 anim-section-in anim-stagger-1">
           <p className="text-xs text-slate-500">Total Sesi Kelas</p>
           <p className="mt-1 text-2xl font-bold text-slate-900 tabular-nums">
             {totalSections}
           </p>
         </div>
-        <div className="adv-glass-card rounded-[26px] p-4">
+        <div className="adv-glass-card rounded-[26px] p-4 anim-section-in anim-stagger-2">
           <p className="text-xs text-slate-500">Mata Kuliah Terdaftar</p>
           <p className="mt-1 text-2xl font-bold text-slate-900 tabular-nums">
             {courses.length}
           </p>
         </div>
-        <div className="adv-glass-card rounded-[26px] p-4">
+        <div className="adv-glass-card rounded-[26px] p-4 anim-section-in anim-stagger-3">
           <p className="text-xs text-slate-500">Total Bobot SKS</p>
           <p className="mt-1 text-2xl font-bold text-slate-900 tabular-nums">
             {courses.reduce((s, c) => s + c.credits, 0)} SKS
           </p>
         </div>
-        <div className="adv-glass-card rounded-[26px] p-4">
+        <div className="adv-glass-card rounded-[26px] p-4 anim-section-in anim-stagger-4">
           <p className="text-xs text-slate-500">Status Penyimpanan</p>
           <p className="mt-1 text-sm font-semibold text-emerald-600">
             Tersimpan Lokal
@@ -90,7 +82,7 @@ export default function CoursesPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="adv-glass-card rounded-[26px] p-5 lg:col-span-7">
+        <div className="adv-glass-card rounded-[26px] p-5 lg:col-span-7 anim-section-in anim-stagger-5">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-sm font-bold text-slate-900">
               Bank Data Mata Kuliah & Kelas
@@ -163,7 +155,7 @@ export default function CoursesPage() {
           </div>
         </div>
 
-        <div className="adv-glass-card rounded-[26px] p-5 lg:col-span-5">
+        <div className="adv-glass-card rounded-[26px] p-5 lg:col-span-5 anim-section-in anim-stagger-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-sm font-bold text-slate-900">
@@ -181,7 +173,7 @@ export default function CoursesPage() {
             </span>
             <GlassSelect
               value={targetSemester}
-              onChange={(e) => setTargetSemester(Number(e.target.value))}
+              onChange={(e) => setSelectedSemester(Number(e.target.value))}
               className="adv-glass-input rounded-xl px-3 py-1.5 text-xs font-bold text-slate-900"
             >
               {[1, 2, 3, 4, 5, 6, 7, 8].map((sem) => (

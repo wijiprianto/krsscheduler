@@ -16,7 +16,7 @@ export function SksSummaryCard() {
   const strokeDashoffset = circumference * (1 - ratio);
 
   return (
-    <div className="adv-glass-card rounded-[26px] p-3.5">
+    <div className="adv-glass-card rounded-[26px] p-3.5 anim-section-in anim-stagger-1">
       <div className="flex items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-bold text-slate-900">Ringkasan SKS</h2>

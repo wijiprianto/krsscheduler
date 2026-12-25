@@ -115,7 +115,7 @@ function SharedScheduleContent() {
 
   if (loading) {
     return (
-      <div className="adv-glass-card rounded-[26px] p-10 text-center text-sm text-slate-600">
+      <div className="adv-glass-card rounded-[26px] p-10 text-center text-sm text-slate-600 anim-section-in anim-stagger-1">
         Memuat jadwal yang dibagikan...
       </div>
     );
@@ -123,7 +123,7 @@ function SharedScheduleContent() {
 
   if (!sharedData) {
     return (
-      <div className="adv-glass-card rounded-[26px] p-10 text-center">
+      <div className="adv-glass-card rounded-[26px] p-10 text-center anim-section-in anim-stagger-2">
         <p className="text-sm font-semibold text-slate-800">
           Tautan jadwal tidak ditemukan atau sudah kedaluwarsa.
         </p>
@@ -175,7 +175,7 @@ function SharedScheduleContent() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-4 adv-glass-card rounded-[26px] p-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 adv-glass-card rounded-[26px] p-5 anim-section-in anim-stagger-3">
         <div className="flex items-center gap-4">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full adv-glass-input text-base font-bold text-slate-700">
             {initials || 'MH'}
@@ -248,7 +248,7 @@ function SharedScheduleContent() {
       </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="adv-glass-card flex flex-col rounded-[26px] p-5 lg:col-span-8">
+        <div className="adv-glass-card flex flex-col rounded-[26px] p-5 lg:col-span-8 anim-section-in anim-stagger-4">
           <div className="mb-4">
             <h2 className="text-sm font-bold text-slate-900">
               Jadwal Kuliah {sharedData.ownerName} (Senin – Sabtu)
@@ -394,7 +394,7 @@ function SharedScheduleContent() {
             hasVisitorSchedule={Boolean(visitorSchedule)}
           />
 
-          <div className="adv-glass-card rounded-[26px] p-5">
+          <div className="adv-glass-card rounded-[26px] p-5 anim-section-in anim-stagger-5">
             <h2 className="mb-3 text-sm font-bold text-slate-900">
               Daftar Mata Kuliah ({sharedData.schedule.totalCredits} SKS)
             </h2>
@@ -424,7 +424,7 @@ function SharedScheduleContent() {
             </div>
           </div>
 
-          <div className="adv-glass-card rounded-[26px] p-5">
+          <div className="adv-glass-card rounded-[26px] p-5 anim-section-in anim-stagger-6">
             <h2 className="mb-3 text-sm font-bold text-slate-900">
               Statistik Jadwal
             </h2>
@@ -467,7 +467,7 @@ export default function SharedSchedulePage() {
   return (
     <Suspense
       fallback={
-        <div className="adv-glass-card rounded-[26px] p-10 text-center text-sm text-slate-600">
+        <div className="adv-glass-card rounded-[26px] p-10 text-center text-sm text-slate-600 anim-section-in anim-stagger-6">
           Memuat jadwal yang dibagikan...
         </div>
       }

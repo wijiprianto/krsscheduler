@@ -33,7 +33,7 @@ export function CourseChecklist() {
   };
 
   return (
-    <div className="adv-glass-card flex h-full flex-col rounded-[26px] p-4">
+    <div className="adv-glass-card flex h-full flex-col rounded-[26px] p-4 anim-section-in anim-stagger-1">
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-sm font-bold text-slate-900">
           Pilih Mata Kuliah (KRS)

@@ -1,5 +1,6 @@
 'use client';
 
+
 import { useState } from 'react';
 import { Check, Clock, CalendarOff, Sun, PinOff, X } from 'lucide-react';
 import { Course, DayOfWeek, GeneratedSchedule } from '@/types/schedule';
@@ -243,8 +244,8 @@ export function CompareCard({
       </div>
 
       {showDetail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg adv-glass-card rounded-[26px] p-6 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-xs anim-modal-backdrop">
+          <div className="w-full max-w-lg adv-glass-card rounded-[26px] p-6 shadow-xl anim-section-in anim-stagger-1">
             <div className="mb-4 flex items-center justify-between">
               <h3 className="text-base font-bold text-slate-900">
                 Detail Sesi — Kombinasi #{rankIndex + 1}

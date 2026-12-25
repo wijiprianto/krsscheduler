@@ -83,18 +83,18 @@ export function DynamicBackground() {
           loop
           muted
           playsInline
-          className="pointer-events-none fixed inset-0 -z-20 h-full w-full object-cover"
+          className="pointer-events-none fixed inset-0 -z-20 h-full w-full object-cover anim-modal-backdrop"
         />
       ) : (
         <div
-          className="pointer-events-none fixed inset-0 -z-20 bg-cover bg-center bg-no-repeat transition-all duration-500"
+          className="pointer-events-none fixed inset-0 -z-20 bg-cover bg-center bg-no-repeat transition-all duration-500 anim-modal-backdrop"
           style={{ backgroundImage: `url('${resolvedUrl}')` }}
         />
       )}
 
       {/* Lapisan kontras kaca agar teks tetap nyaman dibaca */}
       <div
-        className="pointer-events-none fixed inset-0 -z-10 transition-opacity duration-300"
+        className="pointer-events-none fixed inset-0 -z-10 transition-opacity duration-300 anim-modal-backdrop"
         style={{
           background: `linear-gradient(to bottom, rgba(15, 23, 42, ${config.overlayOpacity}), rgba(255, 255, 255, 0.08), rgba(15, 23, 42, ${Math.min(0.8, config.overlayOpacity + 0.08)}))`,
         }}

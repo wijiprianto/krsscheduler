@@ -1,7 +1,7 @@
 'use client';
 
+
 import { useRef } from 'react';
-import { useRouter } from 'next/navigation';
 import { toPng } from 'html-to-image';
 import {
   Download,
@@ -10,7 +10,6 @@ import {
   CalendarCheck2,
 } from 'lucide-react';
 import { useScheduleStore } from '@/lib/store/useScheduleStore';
-import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { CourseChecklist } from '@/components/generator/CourseChecklist';
 import { PreferencePanel } from '@/components/generator/PreferencePanel';
 import { WeeklyCalendar } from '@/components/generator/WeeklyCalendar';
@@ -19,7 +18,6 @@ import { IpsSimulatorCard } from '@/components/generator/IpsSimulatorCard';
 import { downloadScheduleIcs } from '@/lib/export/exportIcs';
 
 export default function DashboardPage() {
-  const router = useRouter();
   const {
     profile,
     courses,
@@ -88,7 +86,7 @@ export default function DashboardPage() {
         <SksSummaryCard />
         <IpsSimulatorCard />
 
-        <div className="adv-glass-card flex min-h-0 flex-1 flex-col justify-start gap-2.5 rounded-[26px] p-3.5">
+        <div className="adv-glass-card flex min-h-0 flex-1 flex-col justify-start gap-2.5 rounded-[26px] p-3.5 anim-section-in anim-stagger-1">
           <h2 className="text-xs font-bold text-slate-900">
             Aksi &amp; Ekspor Jadwal
           </h2>

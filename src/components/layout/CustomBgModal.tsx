@@ -46,7 +46,8 @@ export function CustomBgModal({ open, onClose }: CustomBgModalProps) {
 
   useEffect(() => {
     if (!open) return;
-    const owner = getActiveBgOwnerKey();
+    queueMicrotask(() => {
+      const owner = getActiveBgOwnerKey();
     const meta = getSavedBgMeta(owner);
     setMediaType(meta.type);
     setOverlayOpacity(meta.overlayOpacity ?? 0.15);
@@ -81,6 +82,7 @@ export function CustomBgModal({ open, onClose }: CustomBgModalProps) {
         previewObjUrlRef.current = null;
       }
     };
+    });
   }, [open]);
 
   if (!open) return null;
@@ -214,8 +216,8 @@ export function CustomBgModal({ open, onClose }: CustomBgModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/30 p-4 backdrop-blur-md">
-      <div className="adv-glass-card w-full max-w-lg rounded-[30px] p-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/30 p-4 backdrop-blur-md anim-modal-backdrop">
+      <div className="adv-glass-card w-full max-w-lg rounded-[30px] p-6 anim-section-in anim-stagger-1">
         <div className="mb-4 flex items-center justify-between border-b border-white/75 pb-3">
           <div className="flex items-center gap-2.5">
             <div className="adv-glass-btn-primary flex h-9 w-9 items-center justify-center rounded-xl">

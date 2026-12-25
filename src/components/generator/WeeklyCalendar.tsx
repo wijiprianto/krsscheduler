@@ -1,5 +1,6 @@
 'use client';
 
+
 import {
   ChevronLeft,
   ChevronRight,
@@ -51,7 +52,7 @@ export function WeeklyCalendar({
   );
 
   return (
-    <div className="adv-glass-card flex h-full flex-col rounded-[26px] p-4">
+    <div className="adv-glass-card flex h-full flex-col rounded-[26px] p-4 anim-section-in anim-stagger-1">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-bold text-slate-900">

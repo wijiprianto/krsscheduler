@@ -20,7 +20,7 @@ export function PreferencePanel() {
   };
 
   return (
-    <div className="adv-glass-card rounded-[26px] p-4">
+    <div className="adv-glass-card rounded-[26px] p-4 anim-section-in anim-stagger-1">
       <div className="mb-3 flex items-center gap-2">
         <SlidersHorizontal className="h-4 w-4 text-blue-600" />
         <h2 className="text-sm font-bold text-slate-900">

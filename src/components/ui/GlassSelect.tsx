@@ -148,13 +148,13 @@ export function GlassSelect({
         type="button"
         disabled={disabled}
         onClick={() => setOpen((prev) => !prev)}
-        className={`inline-flex items-center justify-between gap-2 text-left transition-all duration-150 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+        className={`inline-flex items-center justify-between gap-2 text-left transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
       >
         <span className="truncate">
           {selectedOption ? selectedOption.label : placeholder}
         </span>
         <ChevronDown
-          className={`h-3.5 w-3.5 shrink-0 text-slate-700 transition-transform duration-150 ${
+          className={`h-3.5 w-3.5 shrink-0 text-slate-700 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
             open ? 'rotate-180 text-blue-600' : ''
           }`}
         />
@@ -166,7 +166,7 @@ export function GlassSelect({
           <div
             ref={menuRef}
             style={menuStyle}
-            className="z-[9999] overflow-y-auto overscroll-contain rounded-2xl border border-white/85 p-1.5"
+            className="anim-dropdown-in z-[9999] overflow-y-auto overscroll-contain rounded-2xl border border-white/85 p-1.5"
           >
             <div className="flex flex-col gap-0.5">
               {parsedOptions.map((opt) => {
@@ -176,7 +176,7 @@ export function GlassSelect({
                     key={String(opt.value)}
                     type="button"
                     onClick={() => handleSelect(opt.value)}
-                    className={`block w-full whitespace-nowrap rounded-xl px-2 py-1.5 text-center text-xs transition-colors ${
+                    className={`block w-full whitespace-nowrap rounded-xl px-2 py-1.5 text-center text-xs transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                       isSelected
                         ? 'bg-blue-600/85 font-bold text-white shadow-2xs'
                         : 'font-semibold text-slate-800 hover:bg-white/65 hover:text-slate-950'

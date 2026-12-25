@@ -26,7 +26,7 @@ export function downloadScheduleIcs(
   const lines: string[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//KRS Scheduler//SKS Simulator//ID',
+    'PRODID:-//Cadence//SKS Simulator//ID',
     'CALSCALE:GREGORIAN',
   ];
 

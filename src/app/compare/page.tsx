@@ -38,7 +38,7 @@ export default function ComparePage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-4 adv-glass-card rounded-[26px] p-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 adv-glass-card rounded-[26px] p-5 anim-section-in anim-stagger-1">
         <div>
           <div className="flex items-center gap-2">
             <GitCompareArrows className="h-5 w-5 text-blue-600" />
@@ -63,7 +63,7 @@ export default function ComparePage() {
       </div>
 
       {candidates.length === 0 ? (
-        <div className="adv-glass-card rounded-[26px] p-10 text-center">
+        <div className="adv-glass-card rounded-[26px] p-10 text-center anim-section-in anim-stagger-2">
           <p className="text-sm font-medium text-slate-700">
             Belum ada kombinasi jadwal yang tersedia untuk dibandingkan.
           </p>

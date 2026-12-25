@@ -1,4 +1,6 @@
 'use client';
+
+import { BrandLogo } from '@/components/brand/BrandLogo';
 import { GlassSelect } from '@/components/ui/GlassSelect';
 
 import { Suspense, useState } from 'react';
@@ -90,11 +92,11 @@ function NavBarContent() {
             <div className="flex flex-wrap items-center gap-3">
               <Link href="/" className="flex items-center gap-3">
                 <div className="adv-glass-btn-primary flex h-10 w-10 items-center justify-center rounded-2xl">
-                  <CalendarDays className="h-5 w-5" />
+                  <BrandLogo size={28} />
                 </div>
                 <div>
                   <h1 className="text-sm font-bold leading-tight text-slate-900">
-                    KRS Scheduler
+                    Cadence
                   </h1>
                   <p className="text-[11px] font-medium text-slate-600">
                     SKS Simulator
@@ -106,7 +108,7 @@ function NavBarContent() {
                 <span className="adv-glass-input rounded-xl px-3 py-1.5 text-[11px] font-medium text-slate-600">
                   {profile.studyProgram} • {profile.university}
                 </span>
-                <span className="adv-glass-card-sm rounded-xl px-3 py-1.5 text-[11px] font-semibold text-blue-600">
+                <span className="adv-glass-card-sm rounded-xl px-3 py-1.5 text-[11px] font-semibold text-blue-600 anim-section-in anim-stagger-1">
                   {profile.academicPeriod} • Sem {profile.currentSemester}
                 </span>
               </div>
@@ -117,7 +119,7 @@ function NavBarContent() {
               onClick={handleOpenModal}
               className="adv-glass-btn flex items-center gap-2.5 rounded-2xl px-3.5 py-2 text-left"
             >
-              <div className="adv-glass-input flex h-8 w-8 items-center justify-center rounded-full text-[11px] font-bold text-blue-600">
+              <div className="aspect-square shrink-0 adv-glass-input flex h-8 w-8 items-center justify-center rounded-full text-[11px] font-bold text-blue-600">
                 {initials || 'MH'}
               </div>
               <div>
@@ -129,7 +131,7 @@ function NavBarContent() {
                   Sem {profile.currentSemester} • Maks {profile.maxCredits} SKS
                 </p>
               </div>
-              <ChevronDown className="h-3.5 w-3.5 text-slate-600" />
+              <ChevronDown className={`h-3.5 w-3.5 text-slate-600 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${openProfile ? 'rotate-180' : ''}`} />
             </button>
           </div>
 
@@ -176,8 +178,8 @@ function NavBarContent() {
       </header>
 
       {openProfile && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 p-4 backdrop-blur-xs">
-          <div className="adv-glass-card w-full max-w-lg rounded-3xl p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/35 p-4 backdrop-blur-xs anim-modal-backdrop">
+          <div className="adv-glass-card w-full max-w-lg rounded-3xl p-6 anim-section-in anim-stagger-2">
             <div className="mb-4 flex items-center justify-between">
               <div>
                 <h2 className="text-base font-bold text-slate-900">

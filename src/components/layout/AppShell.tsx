@@ -1,8 +1,10 @@
 'use client';
 
+import { BrandLogo } from '@/components/brand/BrandLogo';
+
 import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { CalendarDays, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { Sidebar } from '@/components/layout/Sidebar';
@@ -21,11 +23,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
-    if (isPublicShare) {
-      setShowSplash(false);
-      setAuthChecked(true);
-      return;
-    }
+    if (isPublicShare) return;
 
     const supabase = getSupabaseBrowserClient();
     let mounted = true;
@@ -103,12 +101,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {/* Ambient Glow Lembut */}
           <div className="pointer-events-none absolute h-72 w-72 animate-pulse rounded-full bg-blue-500/20 blur-3xl" />
 
-          <div className="adv-glass-card relative flex w-[320px] animate-[splashCardIn_0.65s_cubic-bezier(0.16,1,0.3,1)_forwards] flex-col items-center rounded-[34px] px-8 py-9 text-center shadow-2xl sm:w-[350px]">
+          <div className="adv-glass-card relative flex w-[320px] animate-[splashCardIn_0.65s_cubic-bezier(0.16,1,0.3,1)_forwards] flex-col items-center rounded-[34px] px-8 py-9 text-center shadow-2xl sm:w-[350px] anim-section-in anim-stagger-1">
             {/* Ikon Logo dengan Ring Cahaya */}
             <div className="relative mb-4">
-              <div className="absolute -inset-2.5 rounded-3xl bg-gradient-to-tr from-blue-500/30 to-cyan-400/30 blur-md" />
-              <div className="adv-glass-btn-primary relative flex h-16 w-16 animate-[iconPop_0.75s_cubic-bezier(0.22,1,0.36,1)_forwards] items-center justify-center rounded-2xl shadow-xl">
-                <CalendarDays className="h-8 w-8" />
+              <div className="relative flex h-16 w-16 animate-[iconPop_0.75s_cubic-bezier(0.22,1,0.36,1)_forwards] items-center justify-center rounded-2xl shadow-xl overflow-hidden bg-white">
+                <BrandLogo size={64} className="h-full w-full rounded-2xl" />
               </div>
             </div>
 
@@ -118,7 +115,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
 
             <h1 className="mt-3 text-xl font-extrabold tracking-tight text-slate-900">
-              KRS Scheduler
+              Cadence
             </h1>
 
             <p className="mt-1 h-4 text-xs font-medium text-slate-600 transition-opacity duration-300">

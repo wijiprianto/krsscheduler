@@ -98,12 +98,12 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/30 p-4 backdrop-blur-md">
-      <div className="adv-glass-card w-full max-w-md rounded-[28px] p-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/30 p-4 backdrop-blur-md anim-modal-backdrop">
+      <div className="adv-glass-card w-full max-w-md rounded-[28px] p-6 anim-section-in anim-stagger-1">
         <div className="mb-4 flex items-center justify-between border-b border-white/75 pb-3">
           <div>
             <h2 className="text-sm font-bold text-slate-900">
-              {mode === 'login' ? 'Masuk ke Akun KRS Scheduler' : 'Daftar Akun Baru'}
+              {mode === 'login' ? 'Masuk ke Akun Cadence' : 'Daftar Akun Baru'}
             </h2>
             <p className="text-[11px] font-medium text-slate-600">
               Simpan jadwal kuliah &amp; riwayat IPK secara otomatis di cloud

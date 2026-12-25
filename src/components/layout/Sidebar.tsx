@@ -1,4 +1,6 @@
 'use client';
+
+import { BrandLogo } from '@/components/brand/BrandLogo';
 import { GlassSelect } from '@/components/ui/GlassSelect';
 
 import { Suspense, useState, useEffect, useRef } from 'react';
@@ -64,11 +66,7 @@ function SidebarContent() {
   const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'synced'>('idle');
   const [sharing, setSharing] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
-
-  useEffect(() => {
-    setAvatarError(false);
-  }, [profile.avatarUrl, authUser]);
-  const [formState, setFormState] = useState(profile);
+const [formState, setFormState] = useState(profile);
 
   const hasHydratedCloud = useRef(false);
   const avatarFileInputRef = useRef<HTMLInputElement | null>(null);
@@ -210,8 +208,8 @@ function SidebarContent() {
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
 
-    setSyncStatus('syncing');
     const timer = setTimeout(async () => {
+      setSyncStatus('syncing');
       const payload = {
         profile,
         courses,
@@ -422,21 +420,23 @@ function SidebarContent() {
             <Link
               href="/"
               onClick={() => setMobileOpen(false)}
-              className="flex min-w-0 items-center gap-2"
+              className="flex min-w-0 items-center gap-2.5"
             >
-              <div className="adv-glass-btn-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl">
-                <CalendarDays className="h-5 w-5" />
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl overflow-hidden p-0">
+                <BrandLogo size={40} className="h-full w-full rounded-2xl" />
               </div>
-              {!isMini && (
-                <div className="overflow-hidden">
-                  <h1 className="truncate text-sm font-bold tracking-tight text-slate-900">
-                    KRS Scheduler
-                  </h1>
-                  <p className="truncate text-[11px] font-medium text-slate-600">
-                    SKS &amp; IPK Simulator
-                  </p>
-                </div>
-              )}
+              <div
+                className={`overflow-hidden whitespace-nowrap transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                  isMini ? 'max-w-0 -translate-x-2 opacity-0' : 'max-w-[140px] translate-x-0 opacity-100'
+                }`}
+              >
+                <h1 className="truncate text-sm font-bold tracking-tight text-slate-900">
+                  Cadence
+                </h1>
+                <p className="truncate text-[11px] font-medium text-slate-600">
+                  SKS &amp; IPK Simulator
+                </p>
+              </div>
             </Link>
 
             {!isMobile && !isMini && (
@@ -444,7 +444,7 @@ function SidebarContent() {
                 type="button"
                 onClick={() => setCollapsed(true)}
                 title="Perkecil Sidebar"
-                className="adv-glass-btn rounded-xl p-2 text-slate-500"
+                className="adv-glass-btn shrink-0 rounded-xl p-2 text-slate-500"
               >
                 <PanelLeftClose className="h-4 w-4" />
               </button>
@@ -464,8 +464,14 @@ function SidebarContent() {
             </div>
           )}
 
-          {!isMini && (
-            <div className="adv-glass-tile mt-4 mb-5 rounded-2xl p-3.5">
+          <div
+            className={`overflow-hidden transition-all duration-450 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+              isMini
+                ? 'pointer-events-none mt-0 mb-0 max-h-0 -translate-y-1 opacity-0'
+                : 'mt-4 mb-5 max-h-36 translate-y-0 opacity-100'
+            }`}
+          >
+            <div className="adv-glass-tile min-w-[200px] whitespace-nowrap rounded-2xl p-3.5">
               <div className="flex items-center justify-between text-[11px]">
                 <span className="font-semibold text-slate-600">
                   Semester {profile.currentSemester}
@@ -482,21 +488,23 @@ function SidebarContent() {
                       Math.round((selectedCredits / (profile.maxCredits || 20)) * 100)
                     )}%`,
                   }}
-                  className="h-full rounded-full bg-gradient-to-r from-blue-500 via-indigo-500 to-cyan-500 transition-all"
+                  className="h-full rounded-full bg-gradient-to-r from-blue-500 via-indigo-500 to-cyan-500 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
                 />
               </div>
               <p className="mt-2 truncate text-[10px] font-medium text-slate-500">
                 {[profile.studyProgram, profile.classGroup].filter(Boolean).join(' • ') || 'Profil akademik belum diatur'}
               </p>
             </div>
-          )}
+          </div>
 
           <div className="mt-3 space-y-1">
-            {!isMini && (
-              <p className="px-2 pb-1.5 text-[10px] font-bold tracking-wider text-slate-500 uppercase">
-                Menu Utama
-              </p>
-            )}
+            <p
+              className={`overflow-hidden whitespace-nowrap px-2 text-[10px] font-bold tracking-wider text-slate-500 uppercase transition-all duration-350 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                isMini ? 'max-h-0 pb-0 opacity-0' : 'max-h-6 pb-1.5 opacity-100'
+              }`}
+            >
+              Menu Utama
+            </p>
             <nav className="space-y-2">
               {MAIN_NAV.map((item) => {
                 const Icon = item.icon;
@@ -507,26 +515,38 @@ function SidebarContent() {
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
                     title={isMini ? item.label : undefined}
-                    className={`group flex items-center ${
+                    className={`group flex items-center overflow-hidden whitespace-nowrap ${
                       isMini ? 'justify-center px-2' : 'justify-between px-3.5'
-                    } rounded-2xl py-2.5 text-xs transition-all ${
+                    } rounded-2xl py-2.5 text-xs transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                       isActive
                         ? 'border-white bg-gradient-to-r from-white/95 via-blue-50/90 to-indigo-50/85 font-bold text-blue-700 shadow-[0_10px_24px_-6px_rgba(37,99,235,0.24),inset_0_1.5px_1px_rgba(255,255,255,1)]'
                         : 'adv-glass-btn font-medium text-slate-500 hover:text-slate-900'
                     }`}
                   >
-                    <div className="flex min-w-0 items-center gap-2">
+                    <div className="flex min-w-0 items-center">
                       <Icon
-                        className={`h-4 w-4 shrink-0 ${
+                        className={`h-4 w-4 shrink-0 transition-colors duration-300 ${
                           isActive
                             ? 'text-blue-600'
                             : 'text-slate-600 group-hover:text-blue-600'
                         }`}
                       />
-                      {!isMini && <span className="leading-snug">{item.label}</span>}
+                      <span
+                        className={`overflow-hidden whitespace-nowrap leading-snug transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                          isMini
+                            ? 'ml-0 max-w-0 -translate-x-1.5 opacity-0'
+                            : 'ml-2.5 max-w-[160px] translate-x-0 opacity-100'
+                        }`}
+                      >
+                        {item.label}
+                      </span>
                     </div>
-                    {!isMini && item.badge && isActive && (
-                      <span className="shrink-0 rounded-full border-blue-200/80 bg-blue-500/10 px-1.5 py-0.5 text-[9px] font-bold text-blue-700">
+                    {item.badge && isActive && (
+                      <span
+                        className={`shrink-0 overflow-hidden whitespace-nowrap rounded-full border-blue-200/80 bg-blue-500/10 text-[9px] font-bold text-blue-700 transition-all duration-350 ${
+                          isMini ? 'max-w-0 px-0 py-0 opacity-0' : 'max-w-[60px] px-1.5 py-0.5 opacity-100'
+                        }`}
+                      >
                         {item.badge}
                       </span>
                     )}
@@ -537,41 +557,57 @@ function SidebarContent() {
           </div>
 
           <div className="mt-6 space-y-1">
-            {!isMini && (
-              <p className="px-2 pb-1.5 text-[10px] font-bold tracking-wider text-slate-500 uppercase">
-                Aksi &amp; Kolaborasi
-              </p>
-            )}
+            <p
+              className={`overflow-hidden whitespace-nowrap px-2 text-[10px] font-bold tracking-wider text-slate-500 uppercase transition-all duration-350 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                isMini ? 'max-h-0 pb-0 opacity-0' : 'max-h-6 pb-1.5 opacity-100'
+              }`}
+            >
+              Aksi &amp; Kolaborasi
+            </p>
             <div className="space-y-2">
               <button
                 type="button"
                 disabled={sharing}
                 onClick={handleShareQuick}
                 title={isMini ? 'Bagikan Jadwal' : undefined}
-                className={`adv-glass-btn flex w-full items-center ${
-                  isMini ? 'justify-center px-2' : 'gap-3 px-3.5'
-                } rounded-2xl py-2.5 text-xs disabled:opacity-60`}
+                className={`adv-glass-btn flex w-full items-center overflow-hidden whitespace-nowrap ${
+                  isMini ? 'justify-center px-2' : 'px-3.5'
+                } rounded-2xl py-2.5 text-xs transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] disabled:opacity-60`}
               >
                 {sharing ? (
                   <Loader2 className="h-4 w-4 shrink-0 animate-spin text-blue-500" />
                 ) : (
                   <Share2 className="h-4 w-4 shrink-0 text-blue-500" />
                 )}
-                {!isMini && (
-                  <span>{sharing ? 'Membuat Tautan...' : 'Bagikan Jadwal'}</span>
-                )}
+                <span
+                  className={`overflow-hidden whitespace-nowrap transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                    isMini
+                      ? 'ml-0 max-w-0 -translate-x-1.5 opacity-0'
+                      : 'ml-3 max-w-[160px] translate-x-0 opacity-100'
+                  }`}
+                >
+                  {sharing ? 'Membuat Tautan...' : 'Bagikan Jadwal'}
+                </span>
               </button>
 
               <button
                 type="button"
                 onClick={handleOpenModal}
                 title={isMini ? 'Pengaturan Akademik' : undefined}
-                className={`adv-glass-btn flex w-full items-center ${
-                  isMini ? 'justify-center px-2' : 'gap-3 px-3.5'
-                } rounded-2xl py-2.5 text-xs`}
+                className={`adv-glass-btn flex w-full items-center overflow-hidden whitespace-nowrap ${
+                  isMini ? 'justify-center px-2' : 'px-3.5'
+                } rounded-2xl py-2.5 text-xs transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)]`}
               >
                 <Settings className="h-4 w-4 shrink-0 text-indigo-500" />
-                {!isMini && <span>Atur Semester &amp; Profil</span>}
+                <span
+                  className={`overflow-hidden whitespace-nowrap transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                    isMini
+                      ? 'ml-0 max-w-0 -translate-x-1.5 opacity-0'
+                      : 'ml-3 max-w-[160px] translate-x-0 opacity-100'
+                  }`}
+                >
+                  Atur Semester &amp; Profil
+                </span>
               </button>
 
               <button
@@ -581,12 +617,20 @@ function SidebarContent() {
                   setOpenCustomBg(true);
                 }}
                 title={isMini ? 'Custom Background' : undefined}
-                className={`adv-glass-btn flex w-full items-center ${
-                  isMini ? 'justify-center px-2' : 'gap-3 px-3.5'
-                } rounded-2xl py-2.5 text-xs`}
+                className={`adv-glass-btn flex w-full items-center overflow-hidden whitespace-nowrap ${
+                  isMini ? 'justify-center px-2' : 'px-3.5'
+                } rounded-2xl py-2.5 text-xs transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)]`}
               >
                 <ImageIcon className="h-4 w-4 shrink-0 text-emerald-600" />
-                {!isMini && <span>Custom Background</span>}
+                <span
+                  className={`overflow-hidden whitespace-nowrap transition-all duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                    isMini
+                      ? 'ml-0 max-w-0 -translate-x-1.5 opacity-0'
+                      : 'ml-3 max-w-[160px] translate-x-0 opacity-100'
+                  }`}
+                >
+                  Custom Background
+                </span>
               </button>
             </div>
           </div>
@@ -640,32 +684,30 @@ function SidebarContent() {
             )
           ) : (
             <div
-              className={`adv-glass-tile flex w-full items-center ${
-                isMini ? 'justify-center p-2' : 'gap-2.5 p-3'
-              } rounded-2xl`}
+              className={`flex items-center ${isMini ? 'mx-auto h-10 w-10 shrink-0 justify-center overflow-hidden rounded-xl p-0' : 'adv-glass-tile w-full min-w-0 gap-3 overflow-hidden rounded-2xl p-3'}`}
             >
               <button
                 type="button"
                 onClick={handleOpenModal}
-                className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+                className={isMini ? 'flex h-10 w-10 shrink-0 items-center justify-center p-0' : 'flex min-w-0 flex-1 items-center gap-3 overflow-hidden text-left'}
               >
                 {avatarUrl && !avatarError ? (
                   <img
-                    src={avatarUrl}
+                    src={avatarUrl} key={`${avatarUrl}|${authUser?.id ?? ''}`}
                     alt={displayName}
                     referrerPolicy="no-referrer"
                     onError={() => setAvatarError(true)}
-                    className="h-9 w-9 shrink-0 rounded-xl border border-white/80 object-cover"
+                    className={isMini ? 'h-10 w-10 shrink-0 rounded-xl object-cover' : 'aspect-square h-9 w-9 min-h-9 min-w-9 shrink-0 rounded-xl object-cover'}
                   />
                 ) : (
-                  <div className="adv-glass-btn-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold">
+                  <div className={isMini ? 'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-sm font-bold text-white' : 'flex aspect-square h-9 w-9 min-h-9 min-w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-xs font-bold text-white'}>
                     {initials || 'MH'}
                   </div>
                 )}
                 {!isMini && (
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1">
-                      <p className="line-clamp-1 text-xs font-bold text-slate-900">
+                  <div className="min-w-0 flex-1 pr-2">
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      <p className="truncate text-xs font-bold text-slate-900">
                         {displayName}
                       </p>
                       {syncStatus === 'synced' && (
@@ -684,7 +726,7 @@ function SidebarContent() {
                   type="button"
                   onClick={handleLogout}
                   title="Keluar Akun"
-                  className="rounded-xl p-1.5 text-slate-500 transition hover:bg-rose-500/15 hover:text-rose-600"
+                  className="shrink-0 rounded-xl p-1.5 text-slate-500 transition hover:bg-rose-500/15 hover:text-rose-600"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                 </button>
@@ -704,7 +746,7 @@ function SidebarContent() {
             <CalendarDays className="h-4 w-4" />
           </div>
           <div>
-            <p className="text-xs font-bold text-slate-900">KRS Scheduler</p>
+            <p className="text-xs font-bold text-slate-900">Cadence</p>
             <p className="text-[10px] font-medium text-slate-500">
               Sem {profile.currentSemester} • {selectedCredits}/{profile.maxCredits} SKS
             </p>
@@ -721,9 +763,9 @@ function SidebarContent() {
       </div>
 
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
+        <div className="fixed inset-0 z-50 flex lg:hidden anim-modal-backdrop">
           <div
-            className="fixed inset-0 bg-slate-900/25 backdrop-blur-sm"
+            className="fixed inset-0 bg-slate-900/25 backdrop-blur-sm anim-modal-backdrop"
             onClick={() => setMobileOpen(false)}
           />
           <aside className="relative z-10 flex w-72 flex-col border-r border-white/85 bg-white/40 backdrop-blur-2xl shadow-2xl">
@@ -740,11 +782,11 @@ function SidebarContent() {
       )}
 
       <aside
-        className={`hidden shrink-0 transition-all duration-200 lg:sticky lg:top-3.5 lg:block lg:self-start ${
+        className={`sidebar-smooth-width hidden shrink-0 lg:sticky lg:top-3.5 lg:block lg:self-start ${
           collapsed ? 'w-[80px]' : 'w-[248px]'
         }`}
       >
-        <div className="adv-glass-card flex h-[calc(100vh-1.75rem)] w-full flex-col rounded-[26px]">
+        <div className="adv-glass-card flex h-[calc(100vh-1.75rem)] w-full flex-col overflow-hidden rounded-[26px] anim-section-in anim-stagger-1">
           {renderNavBody(false)}
         </div>
       </aside>
@@ -753,8 +795,8 @@ function SidebarContent() {
       <CustomBgModal open={openCustomBg} onClose={() => setOpenCustomBg(false)} />
 
       {openProfile && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/25 p-4 backdrop-blur-md">
-          <div className="adv-glass-card w-full max-w-lg rounded-[28px] p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/25 p-4 backdrop-blur-md anim-modal-backdrop">
+          <div className="adv-glass-card w-full max-w-lg rounded-[28px] p-6 anim-section-in anim-stagger-2">
             <div className="mb-4 flex items-center justify-between border-b border-white/75 pb-3">
               <div className="flex items-center gap-2.5">
                 <div className="adv-glass-btn-primary flex h-9 w-9 items-center justify-center rounded-xl">
@@ -784,13 +826,13 @@ function SidebarContent() {
                 <div className="relative h-14 w-14 shrink-0">
                   {(formState.avatarUrl?.trim() || googleAvatarUrl) ? (
                     <img
-                      src={formState.avatarUrl?.trim() || googleAvatarUrl}
+                      src={formState.avatarUrl?.trim() || googleAvatarUrl} key={formState.avatarUrl?.trim() || googleAvatarUrl || 'preview'}
                       alt="Preview Foto Profil"
                       referrerPolicy="no-referrer"
                       className="h-14 w-14 rounded-2xl border border-white/90 object-cover shadow-xs"
                     />
                   ) : (
-                    <div className="adv-glass-btn-primary flex h-14 w-14 items-center justify-center rounded-2xl text-sm font-bold">
+                    <div className="aspect-square shrink-0 adv-glass-btn-primary flex h-14 w-14 items-center justify-center rounded-2xl text-sm font-bold">
                       {initials || 'MH'}
                     </div>
                   )}
@@ -1031,7 +1073,7 @@ export function Sidebar() {
     <Suspense
       fallback={
         <aside className="hidden w-[248px] shrink-0 lg:block">
-          <div className="adv-glass-card h-[calc(100vh-2.5rem)] rounded-[28px]" />
+          <div className="adv-glass-card h-[calc(100vh-2.5rem)] rounded-[28px] anim-section-in anim-stagger-3" />
         </aside>
       }
     >

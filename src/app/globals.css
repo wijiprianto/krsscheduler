@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-sans: var(--font-sans), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+
 @layer base {
   body {
     background-color: #bae6fd;
@@ -166,5 +172,146 @@ input[type="checkbox"]:checked {
   100% {
     opacity: 1;
     transform: scale(1) rotate(0deg);
+  }
+}
+
+/* === Smooth Page, Section & Modal Transitions === */
+@keyframes krsPageEnter {
+  0% {
+    opacity: 0;
+    filter: blur(5px);
+    transform: translate3d(0, 14px, 0) scale(0.992);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes krsSectionIn {
+  0% {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translate3d(0, 16px, 0);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes krsBackdropIn {
+  0% {
+    opacity: 0;
+    backdrop-filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes krsModalIn {
+  0% {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translate3d(0, 18px, 0) scale(0.965);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.anim-page-enter {
+  animation: krsPageEnter 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: opacity, transform, filter;
+}
+
+.anim-section-in {
+  animation: krsSectionIn 640ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: opacity, transform, filter;
+}
+
+.anim-stagger-1 { animation-delay: 60ms; }
+.anim-stagger-2 { animation-delay: 130ms; }
+.anim-stagger-3 { animation-delay: 200ms; }
+.anim-stagger-4 { animation-delay: 270ms; }
+.anim-stagger-5 { animation-delay: 340ms; }
+.anim-stagger-6 { animation-delay: 410ms; }
+
+.anim-modal-backdrop {
+  animation: krsBackdropIn 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-modal-card {
+  animation: krsModalIn 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: opacity, transform, filter;
+}
+
+/* Smooth interactive transitions untuk semua card, tile, button, & input */
+.adv-glass-card,
+.adv-glass-tile,
+.adv-glass-btn-primary,
+.adv-glass-btn,
+.adv-glass-input {
+  transition:
+    transform 340ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 360ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 300ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 300ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 300ms cubic-bezier(0.16, 1, 0.3, 1),
+    width 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-page-enter,
+  .anim-section-in,
+  .anim-modal-backdrop,
+  .anim-modal-card {
+    animation: none !important;
+    filter: none !important;
+  }
+}
+
+/* === Smooth Dropdown & Sidebar Collapse Transitions === */
+@keyframes krsDropdownIn {
+  0% {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translate3d(0, -8px, 0) scale(0.965);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.anim-dropdown-in {
+  transform-origin: top center;
+  animation: krsDropdownIn 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: opacity, transform, filter;
+}
+
+.sidebar-smooth-width {
+  transition: width 480ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: width;
+}
+
+.sidebar-label-smooth {
+  transition:
+    opacity 320ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 360ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-dropdown-in,
+  .sidebar-smooth-width,
+  .sidebar-label-smooth {
+    animation: none !important;
+    transition: none !important;
   }
 }

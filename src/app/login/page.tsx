@@ -1,6 +1,7 @@
 'use client';
 
 
+
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -115,7 +116,7 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen w-full items-center justify-center p-4 sm:p-6 lg:p-8">
-      <div className="adv-glass-card grid w-full max-w-[1040px] animate-[fadeSlideUp_0.55s_ease-out] grid-cols-1 overflow-hidden rounded-[34px] p-3 lg:h-[660px] lg:grid-cols-12 lg:p-4">
+      <div className="adv-glass-card grid w-full max-w-[1040px] animate-[fadeSlideUp_0.55s_ease-out] grid-cols-1 overflow-hidden rounded-[34px] p-3 lg:h-[660px] lg:grid-cols-12 lg:p-4 anim-section-in anim-stagger-1">
         {/* PANEL KIRI: Glassmorphism Showcase & Value Proposition */}
         <div className="relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-[26px] border border-white/80 bg-gradient-to-br from-white/75 via-sky-50/60 to-blue-100/65 p-7 shadow-inner lg:col-span-6 lg:h-full lg:p-9">
           {/* Ornamen Bola Cahaya Kaca Lembut */}
@@ -130,7 +131,7 @@ export default function LoginPage() {
               <CalendarDays className="h-4.5 w-4.5" />
             </div>
             <span className="text-sm font-extrabold tracking-tight text-slate-900">
-              KRS Scheduler
+              Cadence
             </span>
           </div>
 
@@ -182,8 +183,8 @@ export default function LoginPage() {
               </div>
               <h1 className="text-xl font-extrabold tracking-tight text-slate-900">
                 {mode === 'login'
-                  ? 'Selamat Datang di KRS Scheduler'
-                  : 'Buat Akun KRS Scheduler'}
+                  ? 'Selamat Datang di Cadence'
+                  : 'Buat Akun Cadence'}
               </h1>
               <p className="mt-1 text-xs font-medium text-slate-600">
                 {mode === 'login'

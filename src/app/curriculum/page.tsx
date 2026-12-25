@@ -37,7 +37,7 @@ export default function CurriculumPage() {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <div className="adv-glass-card rounded-[26px] p-4">
+        <div className="adv-glass-card rounded-[26px] p-4 anim-section-in anim-stagger-1">
           <p className="text-xs text-slate-500">SKS Kelulusan</p>
           <p className="mt-1 text-2xl font-bold text-slate-900 tabular-nums">
             {passedCredits} / {totalRequiredCredits}
@@ -47,7 +47,7 @@ export default function CurriculumPage() {
           </p>
         </div>
 
-        <div className="adv-glass-card rounded-[26px] p-4">
+        <div className="adv-glass-card rounded-[26px] p-4 anim-section-in anim-stagger-2">
           <p className="text-xs text-slate-500">IPK Kumulatif Saat Ini</p>
           <p className="mt-1 text-2xl font-bold text-slate-900 tabular-nums">
             {currentGpa}
@@ -57,7 +57,7 @@ export default function CurriculumPage() {
           </p>
         </div>
 
-        <div className="adv-glass-card rounded-[26px] p-4">
+        <div className="adv-glass-card rounded-[26px] p-4 anim-section-in anim-stagger-3">
           <p className="text-xs text-slate-500">Target IPK Akhir</p>
           <p className="mt-1 text-2xl font-bold text-blue-600 tabular-nums">
             {targetGraduationGpa.toFixed(2)}
@@ -67,7 +67,7 @@ export default function CurriculumPage() {
           </p>
         </div>
 
-        <div className="adv-glass-card rounded-[26px] p-4">
+        <div className="adv-glass-card rounded-[26px] p-4 anim-section-in anim-stagger-4">
           <p className="text-xs text-slate-500">Estimasi Sisa Studi</p>
           <p className="mt-1 text-2xl font-bold text-slate-900 tabular-nums">
             {estimatedSemestersLeft} Semester

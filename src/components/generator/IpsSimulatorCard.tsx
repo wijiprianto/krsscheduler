@@ -51,7 +51,7 @@ export function IpsSimulatorCard() {
   const gpaDelta = newCumulativeGpa - oldGpa;
 
   return (
-    <div className="adv-glass-card rounded-[26px] p-3.5">
+    <div className="adv-glass-card rounded-[26px] p-3.5 anim-section-in anim-stagger-1">
       <h2 className="text-sm font-bold text-slate-900">
         Simulator Target IPK (IPS)
       </h2>

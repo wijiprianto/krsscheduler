@@ -48,7 +48,6 @@ export function SemesterRoadmap() {
     addCurriculumItem,
     updateCurriculumItem,
     deleteCurriculumItem,
-    clearFutureSemesters,
     resetCurriculumDefault,
   } = useScheduleStore();
 
@@ -131,10 +130,8 @@ export function SemesterRoadmap() {
     setForm(EMPTY_FORM);
   };
 
-  const nextSem = Math.min(8, (profile.currentSemester || 1) + 1);
-
   return (
-    <div className="adv-glass-card rounded-[26px] p-5">
+    <div className="adv-glass-card rounded-[26px] p-5 anim-section-in anim-stagger-1">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-sm font-bold text-slate-900">
