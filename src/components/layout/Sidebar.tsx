@@ -78,11 +78,15 @@ function SidebarContent() {
         return;
       }
 
+      const prevOwnerId = localStorage.getItem('krs-active-user-id');
+      const isDifferentAccount = prevOwnerId !== null && prevOwnerId !== user.id;
+      localStorage.setItem('krs-active-user-id', user.id);
+
       const googleName =
         user.user_metadata?.full_name ||
         user.user_metadata?.name ||
         user.email?.split('@')[0] ||
-        'Mahasiswa';
+        '';
 
       setSyncStatus('syncing');
       const { data, error } = await supabase
@@ -93,23 +97,68 @@ function SidebarContent() {
 
       if (!mounted) return;
 
+      const emptyBaseState = {
+        courses: [],
+        selectedCourseIds: [],
+        preferences: {
+          avoidEarlyMorning: false,
+          freeDays: [],
+          maxGapMinutes: null,
+          lockedSections: {},
+          sortBy: 'efficiency' as const,
+        },
+        generatedSchedules: [],
+        blockedByCourse: null,
+        activeCombinationIndex: 0,
+        pinnedScheduleIds: [],
+        targetGrades: {},
+        maxCredits: 20,
+        curriculumRecords: [],
+        targetGraduationGpa: 3.5,
+        totalRequiredCredits: 144,
+        profile: {
+          fullName: googleName,
+          nim: '',
+          studyProgram: '',
+          university: '',
+          classGroup: '',
+          cohortYear: '',
+          academicPeriod: '',
+          currentSemester: 1,
+          maxCredits: 20,
+          targetGraduationGpa: 3.5,
+          totalRequiredCredits: 144,
+          semesterTargetIps: {},
+          toeflScore: 0,
+          minToeflScore: 450,
+          takScore: 0,
+          minTakScore: 100,
+          reqWajibCredits: 0,
+          reqPilihanCredits: 0,
+          reqMbkmCredits: 0,
+        },
+      };
+
       if (!error && data?.state && Object.keys(data.state).length > 0) {
         skipNextUpload.current = true;
-        useScheduleStore.setState((prev) => ({
-          ...prev,
+        useScheduleStore.setState({
+          ...emptyBaseState,
           ...data.state,
           profile: {
-            ...prev.profile,
+            ...emptyBaseState.profile,
             ...(data.state.profile || {}),
-            fullName:
-              data.state.profile?.fullName &&
-              data.state.profile.fullName !== 'Mahasiswa Informatika'
-                ? data.state.profile.fullName
-                : googleName,
+            fullName: data.state.profile?.fullName?.trim() || googleName,
           },
-        }));
-      } else if (profile.fullName === 'Mahasiswa Informatika') {
-        updateProfile({ fullName: googleName });
+        });
+        useScheduleStore.getState().recomputeSchedules();
+      } else {
+        // Akun baru atau belum punya data di cloud -> wajib mulai kosong (1 akun = 1 data terisolasi)
+        skipNextUpload.current = true;
+        if (isDifferentAccount || prevOwnerId === null) {
+          useScheduleStore.setState(emptyBaseState);
+        } else if (!useScheduleStore.getState().profile.fullName) {
+          updateProfile({ fullName: googleName });
+        }
       }
 
       hasHydratedCloud.current = true;
@@ -185,6 +234,8 @@ function SidebarContent() {
       if (k.toLowerCase().includes('krs') || k.toLowerCase().includes('schedule')) {
         localStorage.removeItem(k);
       }
+      if (k === 'krs-active-user-id') { localStorage.removeItem(k);
+      }
     });
     setAuthUser(null);
     setSyncStatus('idle');
@@ -203,11 +254,7 @@ function SidebarContent() {
     authUser?.email?.split('@')[0];
 
   const displayName =
-    (profile.fullName && profile.fullName !== 'Mahasiswa Informatika'
-      ? profile.fullName
-      : authMetaName) ||
-    profile.fullName ||
-    'Mahasiswa';
+    (profile.fullName?.trim() || authMetaName || 'Mahasiswa');
 
   const avatarUrl = authUser?.user_metadata?.avatar_url as string | undefined;
 
@@ -368,7 +415,7 @@ function SidebarContent() {
                 />
               </div>
               <p className="mt-2 truncate text-[10px] font-medium text-slate-500">
-                {profile.studyProgram} • {profile.classGroup}
+                {[profile.studyProgram, profile.classGroup].filter(Boolean).join(' • ') || 'Profil akademik belum diatur'}
               </p>
             </div>
           )}
@@ -605,7 +652,7 @@ function SidebarContent() {
       )}
 
       <aside
-        className={`hidden shrink-0 transition-all duration-200 lg:block ${
+        className={`hidden shrink-0 transition-all duration-200 lg:sticky lg:top-3.5 lg:block lg:self-start ${
           collapsed ? 'w-[80px]' : 'w-[248px]'
         }`}
       >

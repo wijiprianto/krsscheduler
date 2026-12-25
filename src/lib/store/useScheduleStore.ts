@@ -57,25 +57,25 @@ const DEFAULT_PREFERENCES: PreferenceFilter = {
 };
 
 const DEFAULT_PROFILE: UserProfile = {
-  fullName: 'Mahasiswa Informatika',
+  fullName: '',
   nim: '',
-  studyProgram: 'S1 Teknik Informatika',
-  university: 'Telkom University',
-  classGroup: 'IF-14-02',
-  cohortYear: '2026',
-  academicPeriod: 'Semester Ganjil 2026/2027',
+  studyProgram: '',
+  university: '',
+  classGroup: '',
+  cohortYear: '',
+  academicPeriod: '',
   currentSemester: 1,
   maxCredits: 20,
-  targetGraduationGpa: 3.75,
+  targetGraduationGpa: 3.5,
   totalRequiredCredits: 144,
-  semesterTargetIps: { 1: 3.85, 2: 3.85, 3: 3.8, 4: 3.8 },
-  toeflScore: 485,
+  semesterTargetIps: {},
+  toeflScore: 0,
   minToeflScore: 450,
-  takScore: 120,
+  takScore: 0,
   minTakScore: 100,
-  reqWajibCredits: 120,
-  reqPilihanCredits: 18,
-  reqMbkmCredits: 12,
+  reqWajibCredits: 0,
+  reqPilihanCredits: 0,
+  reqMbkmCredits: 0,
 };
 
 function syncCoursesToCurriculum(
@@ -158,7 +158,7 @@ export const useScheduleStore = create<ScheduleState>()(
       targetGrades: {},
       maxCredits: 20,
       curriculumRecords: [],
-      targetGraduationGpa: 3.75,
+      targetGraduationGpa: 3.5,
       totalRequiredCredits: 144,
 
       updateProfile: (partial) =>

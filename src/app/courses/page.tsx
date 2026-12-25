@@ -7,7 +7,7 @@ import { parseScheduleCsv, BulkImportResult } from '@/lib/parser/csvImport';
 import { DAY_NAMES, formatMinutes } from '@/lib/constants/palette';
 
 const CSV_TEMPLATE = `Kode_MK,Nama_MK,SKS,Kelas,Hari,Jam_Mulai,Jam_Selesai,Ruang,Dosen
-CCK1LAB3,Struktur Data,4,IF-14-01,Senin,08:00,11:30,R. 302,Dr. Eng. Rahmat
+KODE001,Nama Mata Kuliah,3,A,Senin,08:00,10:30,Ruang 101,Nama Dosen
 CCK1MAB3,Basis Data,3,IF-14-01,Selasa,10:00,12:30,Lab DB 1,Prof. Adi Wijaya
 CCK2AAB3,Pemrograman Web,3,IF-14-01,Rabu,08:00,10:30,R. 401,Linda M.T.`;
 
